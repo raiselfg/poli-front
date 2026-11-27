@@ -8,7 +8,6 @@ const requestBase = {
   name: z.string(),
   phone: z.string(),
   comment: z.string().nullable(),
-  categoryId: uuid.nullable(),
   status: statusSchema,
   createdAt: z.string(),
   updatedAt: z.string(),

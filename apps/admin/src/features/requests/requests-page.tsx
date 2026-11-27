@@ -9,8 +9,6 @@ import {
   SelectValue,
 } from '@workspace/ui/components/select';
 import { requestsQuery } from './data';
-import { categoriesQuery } from '@/features/categories/data';
-import type { Category } from '@/features/categories/schemas';
 import { date } from '@/lib/date';
 import { QueryState } from '@/components/query-state';
 import { statusSchema, type RequestStatus } from './schemas';
@@ -18,21 +16,9 @@ import { statusLabels } from './request-constants';
 import { TelegramNotifications } from './telegram-notifications';
 type StatusFilter = 'all' | RequestStatus;
 
-function indexCategoryTitles(categories: Category[]) {
-  const titles = new Map<string, string>();
-  for (const { id, title } of categories) {
-    if (!titles.has(id)) titles.set(id, title);
-  }
-  return titles;
-}
-
 export function Requests() {
   const [filter, setFilter] = useState<StatusFilter>('all');
   const requests = useQuery(requestsQuery);
-  const categories = useQuery({
-    ...categoriesQuery,
-    select: indexCategoryTitles,
-  });
   const shown =
     filter === 'all'
       ? requests.data
@@ -73,15 +59,11 @@ export function Requests() {
         </Select>
       </div>
       <QueryState
-        loading={requests.isLoading || categories.isLoading}
-        error={requests.error || categories.error}
-        retry={() => {
-          void requests.refetch();
-          void categories.refetch();
-        }}
+        loading={requests.isLoading}
+        error={requests.error}
+        retry={() => void requests.refetch()}
       />
       {shown &&
-        categories.data &&
         (shown.length ? (
           <ul className="divide-y border-y">
             {shown.map((item) => (
@@ -94,11 +76,7 @@ export function Requests() {
                   <div className="min-w-0 space-y-1">
                     <p className="font-medium break-words">{item.name}</p>
                     <p className="text-sm break-words text-muted-foreground">
-                      {item.phone} ·{' '}
-                      {(item.categoryId === null
-                        ? undefined
-                        : categories.data.get(item.categoryId)) ??
-                        'Без категории'}
+                      {item.phone}
                       {item.hasFile ? ' · Есть файлы' : ''}
                     </p>
                   </div>

@@ -18,7 +18,6 @@ import {
 import { ArrowLeft } from 'lucide-react';
 import { toast } from 'sonner';
 import { QueryState } from '@/components/query-state';
-import { categoriesQuery } from '@/features/categories/data';
 import { date } from '@/lib/date';
 import { errorMessage, notifyError } from '@/lib/errors';
 import { requestQuery, requestsQuery, updateRequestStatus } from './data';
@@ -29,7 +28,6 @@ import { statusSchema, type RequestStatus } from './schemas';
 export function RequestPage({ requestId }: { requestId: string }) {
   const detail = requestQuery(requestId);
   const query = useQuery(detail);
-  const categories = useQuery(categoriesQuery);
   const client = useQueryClient();
   const { queryKey } = requestsQuery;
   const updating = useIsMutating({ mutationKey: queryKey }) > 0;
@@ -95,14 +93,11 @@ export function RequestPage({ requestId }: { requestId: string }) {
         </div>
       </div>
       <QueryState
-        loading={query.isLoading || categories.isLoading}
-        error={query.error || categories.error}
-        retry={() => {
-          void query.refetch();
-          void categories.refetch();
-        }}
+        loading={query.isLoading}
+        error={query.error}
+        retry={() => void query.refetch()}
       />
-      {item && categories.data && (
+      {item && (
         <Card>
           <CardHeader className="border-b">
             <Field className="gap-2 sm:max-w-52">
@@ -146,12 +141,6 @@ export function RequestPage({ requestId }: { requestId: string }) {
                 ['Телефон', item.phone],
                 ['Создана', date(item.createdAt)],
                 ['Обновлена', date(item.updatedAt)],
-                [
-                  'Категория',
-                  categories.data.find((c) => c.id === item.categoryId)
-                    ?.title ?? 'Без категории',
-                  'sm:col-span-2',
-                ],
                 ['Комментарий', item.comment || 'Нет', 'sm:col-span-2'],
               ].map(([label, value, className]) => (
                 <div key={label} className={className}>
