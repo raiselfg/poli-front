@@ -47,7 +47,7 @@ export function RequestForm() {
       name: '',
       phone: '+7',
       comment: '',
-      consent: false,
+      consent: true,
       files: [],
     },
   });
