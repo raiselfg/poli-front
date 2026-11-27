@@ -17,7 +17,7 @@ const products = [
 
 const workshopSizes =
   '(min-width: 64rem) calc((min(100vw, 82.5rem) - 8rem) / 2.25), (min-width: 40rem) min(100vw - 4rem, 36rem), min(100vw - 2.5rem, 36rem)';
-const workshopAvifSrcSet = [384, 750, 1120]
+const workshopAvifSrcSet = [384, 640, 750, 1120]
   .map(
     (width) =>
       `/images/polyurethane-workshop-${String(width)}.avif ${String(width)}w`

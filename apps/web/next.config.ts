@@ -17,7 +17,7 @@ const nextConfig: NextConfig = {
   headers() {
     return Promise.resolve([
       {
-        source: '/images/polyurethane-workshop-:width(384|750|1120).avif',
+        source: '/images/polyurethane-workshop-:width(384|640|750|1120).avif',
         headers: [{ key: 'Cache-Control', value: 'public, max-age=86400' }],
       },
     ]);
