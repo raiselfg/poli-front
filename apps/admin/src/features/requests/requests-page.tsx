@@ -15,6 +15,7 @@ import { date } from '@/lib/date';
 import { QueryState } from '@/components/query-state';
 import { statusSchema, type RequestStatus } from './schemas';
 import { statusLabels } from './request-constants';
+import { TelegramNotifications } from './telegram-notifications';
 type StatusFilter = 'all' | RequestStatus;
 
 function indexCategoryTitles(categories: Category[]) {
@@ -45,6 +46,7 @@ export function Requests() {
           обработки.
         </p>
       </div>
+      <TelegramNotifications />
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-3">
         <label htmlFor="status-filter" className="text-sm font-medium">
           Статус
