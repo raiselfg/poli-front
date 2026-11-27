@@ -26,6 +26,7 @@ import {
   categoriesQuery,
   categoryQuery,
   deleteCategoryImage,
+  imageSizeError,
   pendingCategoryId,
   saveCategory,
   updateCategoryImageAlt,
@@ -102,8 +103,6 @@ export function CategoryForm({ category }: { category?: Category }) {
 
   const { errors } = useFormState({
     control: form.control,
-    name: ['title', 'slug'],
-    exact: true,
   });
   const upload = useMutation({
     mutationKey: queryKey,
@@ -115,14 +114,16 @@ export function CategoryForm({ category }: { category?: Category }) {
       });
       toast.success('Изображение добавлено');
     },
-    onError: (error) =>
-      notifyError(
-        'Не удалось загрузить изображение',
-        error instanceof Error && !(error.name === 'FetchError')
-          ? error.message
-          : errorMessage(error)
-      ),
   });
+  const uploadStatus =
+    upload.error instanceof FetchError ? upload.error.statusCode : undefined;
+  const uploadError =
+    uploadStatus === 413
+      ? imageSizeError
+      : uploadStatus === 415
+        ? 'Не удалось прочитать изображение. Проверьте, что это файл JPG, PNG или WebP и он открывается.'
+        : upload.error && errorMessage(upload.error);
+
   const remove = useMutation({
     mutationKey: queryKey,
     mutationFn: (id: string) => deleteCategoryImage(id, categoryId),
@@ -225,7 +226,15 @@ export function CategoryForm({ category }: { category?: Category }) {
     },
     onError: (error, _, snapshot) => {
       restoreCategories(snapshot);
-      notifyError(saveErrorTitle, errorMessage(error));
+      if (error instanceof FetchError && error.statusCode === 409) {
+        form.setError('slug', {
+          type: 'server',
+          message:
+            'Проверьте, не занят ли этот slug. Укажите уникальное значение.',
+        });
+        return;
+      }
+      form.setError('root.server', { message: errorMessage(error) });
     },
     onSettled: refresh,
   });
@@ -328,12 +337,17 @@ export function CategoryForm({ category }: { category?: Category }) {
               remove.mutate(id);
           }}
           uploadPending={upload.isPending}
+          uploadError={uploadError}
+          onClearUploadError={() => {
+            if (upload.isError) upload.reset();
+          }}
           onUpload={(draft, onSuccess) => {
             if (!client.isMutating({ mutationKey: queryKey })) {
               upload.mutate(draft, { onSuccess });
             }
           }}
         />
+        <FieldError errors={[errors.root?.server]} />
         <Button type="submit" disabled={busy}>
           {save.isPending ? 'Сохранение…' : 'Сохранить'}
         </Button>

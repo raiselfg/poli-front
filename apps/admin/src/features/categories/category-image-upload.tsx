@@ -2,24 +2,30 @@ import { useEffect, useRef, useState } from 'react';
 import { UploadCloud } from 'lucide-react';
 import { useDropzone } from 'react-dropzone';
 import { Button } from '@workspace/ui/components/button';
-import { Field, FieldLabel } from '@workspace/ui/components/field';
+import { Field, FieldError, FieldLabel } from '@workspace/ui/components/field';
 import { Input } from '@workspace/ui/components/input';
-import { notifyError } from '@/lib/errors';
+import { imageAltSchema } from './category-form-schema';
 import { imageSizeError, maxImageSize, type CategoryImageDraft } from './data';
 
 export type CategoryImageUploadProps = {
   disabled: boolean;
   uploadPending: boolean;
+  uploadError: string | null;
+  onClearUploadError: () => void;
   onUpload: (draft: CategoryImageDraft, onSuccess: () => void) => void;
 };
 
 export function CategoryImageUpload({
   disabled,
   uploadPending,
+  uploadError,
+  onClearUploadError,
   onUpload,
 }: CategoryImageUploadProps) {
   const [file, setFile] = useState<File | null>(null);
   const [alt, setAlt] = useState('');
+  const [fileError, setFileError] = useState<string | null>(null);
+  const [altError, setAltError] = useState<string | null>(null);
   const previewRef = useRef<HTMLImageElement>(null);
 
   useEffect(() => {
@@ -41,10 +47,11 @@ export function CategoryImageUpload({
     noKeyboard: true,
     disabled,
     onDrop: (acceptedFiles, rejectedFiles) => {
+      if (!acceptedFiles.length && !rejectedFiles.length) return;
+      onClearUploadError();
       if (rejectedFiles.length) {
         const code = rejectedFiles[0]?.errors[0]?.code;
-        notifyError(
-          'Не удалось добавить изображение',
+        setFileError(
           code === 'file-too-large'
             ? imageSizeError
             : code === 'too-many-files'
@@ -53,12 +60,29 @@ export function CategoryImageUpload({
         );
         return;
       }
-      if (acceptedFiles[0]) setFile(acceptedFiles[0]);
+      const selected = acceptedFiles[0];
+      if (selected?.size === 0) {
+        setFileError('Выбранный файл пуст. Выберите другое изображение.');
+        return;
+      }
+      if (selected) {
+        setFileError(null);
+        setFile(selected);
+      }
     },
   });
 
   function handleUpload() {
-    onUpload({ file, alt }, () => {
+    const description = imageAltSchema.safeParse(alt);
+    setFileError(file ? null : 'Выберите изображение.');
+    setAltError(
+      description.success
+        ? null
+        : (description.error.issues[0]?.message ?? null)
+    );
+    if (!file || !description.success) return;
+
+    onUpload({ file, alt: description.data }, () => {
       setFile(null);
       setAlt('');
     });
@@ -100,6 +124,10 @@ export function CategoryImageUpload({
             variant="outline"
             onClick={open}
             disabled={disabled}
+            aria-invalid={!!fileError}
+            aria-describedby={
+              fileError ? 'image-file-help image-file-error' : 'image-file-help'
+            }
           >
             Выбрать файл
           </Button>
@@ -115,8 +143,9 @@ export function CategoryImageUpload({
           JPG, PNG или WebP, до 10 Мб. Для загрузки выберите файл и укажите
           описание.
         </p>
+        <FieldError id="image-file-error">{fileError}</FieldError>
       </Field>
-      <Field>
+      <Field data-invalid={!!altError}>
         <FieldLabel htmlFor="new-alt">
           Альтернативный текст изображения при загрузке{' '}
           <span aria-hidden="true">*</span>
@@ -124,11 +153,19 @@ export function CategoryImageUpload({
         <Input
           id="new-alt"
           aria-required={file !== null}
+          aria-invalid={!!altError}
+          aria-describedby={altError ? 'new-alt-error' : undefined}
+          readOnly={disabled}
           value={alt}
           maxLength={200}
-          onChange={(event) => setAlt(event.target.value)}
+          onChange={(event) => {
+            setAlt(event.target.value);
+            setAltError(null);
+          }}
         />
+        <FieldError id="new-alt-error">{altError}</FieldError>
       </Field>
+      <FieldError>{uploadError}</FieldError>
       <Button
         type="button"
         variant="outline"

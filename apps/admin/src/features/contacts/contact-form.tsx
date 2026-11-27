@@ -11,7 +11,7 @@ import { useForm } from 'react-hook-form';
 import { toast } from 'sonner';
 import { z } from 'zod';
 import { api } from '@/lib/api';
-import { errorMessage, notifyError, notifyInvalidForm } from '@/lib/errors';
+import { errorMessage, notifyInvalidForm } from '@/lib/errors';
 import { contactsQuery } from './data';
 import { contactsSchema } from './schemas';
 import {
@@ -20,19 +20,8 @@ import {
 } from './contacts-form-schema';
 import { contactFieldLabels } from './contacts-constants';
 
+const requiredFields = ['phone', 'address', 'latitude', 'longitude'];
 const saveErrorTitle = 'Не удалось сохранить контакты';
-
-function contactBody(values: ContactFormValues) {
-  return {
-    ...values,
-    email: values.email || null,
-    latitude: values.latitude.trim() || null,
-    longitude: values.longitude.trim() || null,
-    working_hours: values.working_hours || null,
-    telegram_url: values.telegram_url || null,
-    whatsapp_url: values.whatsapp_url || null,
-  };
-}
 
 export function ContactForm({
   data,
@@ -57,7 +46,7 @@ export function ContactForm({
   });
   const mutation = useMutation({
     mutationKey: queryKey,
-    mutationFn: async (body: ReturnType<typeof contactBody>) =>
+    mutationFn: async (body: ContactFormValues) =>
       contactsSchema.parse(
         await api('/admin/contacts', { method: 'PATCH', body })
       ),
@@ -76,7 +65,7 @@ export function ContactForm({
     },
     onError: (error, _, previous) => {
       client.setQueryData(queryKey, previous);
-      notifyError(saveErrorTitle, errorMessage(error));
+      form.setError('root.server', { message: errorMessage(error) });
     },
     onSettled: () => client.invalidateQueries({ queryKey }),
   });
@@ -86,7 +75,7 @@ export function ContactForm({
       onSubmit={form.handleSubmit(
         (values) => {
           if (!client.isMutating({ mutationKey: queryKey })) {
-            mutation.mutate(contactBody(values));
+            mutation.mutate(values);
           }
         },
         () => notifyInvalidForm(saveErrorTitle)
@@ -98,7 +87,7 @@ export function ContactForm({
           <Field key={name} data-invalid={!!form.formState.errors[name]}>
             <FieldLabel htmlFor={name}>
               {contactFieldLabels[name]}
-              {(name === 'phone' || name === 'address') && (
+              {requiredFields.includes(name) && (
                 <span aria-hidden="true">*</span>
               )}
             </FieldLabel>
@@ -106,7 +95,7 @@ export function ContactForm({
               id={name}
               className="h-11"
               readOnly={saving}
-              aria-required={name === 'phone' || name === 'address'}
+              aria-required={requiredFields.includes(name)}
               aria-invalid={!!form.formState.errors[name]}
               aria-describedby={
                 form.formState.errors[name] ? `${name}-error` : undefined
@@ -120,6 +109,10 @@ export function ContactForm({
           </Field>
         )
       )}
+      <FieldError
+        className="sm:col-span-2"
+        errors={[form.formState.errors.root?.server]}
+      />
       <Button
         type="submit"
         className="sm:col-span-2 sm:justify-self-start"

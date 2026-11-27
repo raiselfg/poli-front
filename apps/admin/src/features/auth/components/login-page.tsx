@@ -11,28 +11,27 @@ import {
 import { toast } from 'sonner';
 import { LoginForm } from './login-form';
 import { api, userSchema } from '@/lib/api';
-import { notifyError } from '@/lib/errors';
+import { errorMessage } from '@/lib/errors';
+import type { LoginValues } from '../login-schema';
 
 export function LoginPage() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
 
-  async function handleSuccess(values: { login: string; password: string }) {
+  async function login(values: LoginValues) {
     try {
       userSchema.parse(
         await api('/auth/login', { method: 'POST', body: values })
       );
-      queryClient.clear();
-      toast.success('Вход выполнен');
-      await navigate({ to: '/' });
     } catch (error) {
-      notifyError(
-        'Не удалось войти',
-        error instanceof FetchError && error.statusCode === 401
-          ? 'Неверный логин или пароль.'
-          : 'Не удалось связаться с сервером. Попробуйте ещё раз.'
-      );
+      return error instanceof FetchError && error.statusCode === 401
+        ? 'Неверный логин или пароль.'
+        : errorMessage(error);
     }
+
+    queryClient.clear();
+    toast.success('Вход выполнен');
+    await navigate({ to: '/' });
   }
 
   return (
@@ -47,7 +46,7 @@ export function LoginPage() {
           </CardDescription>
         </CardHeader>
         <CardContent className="px-0">
-          <LoginForm onSuccess={handleSuccess} />
+          <LoginForm onLogin={login} />
         </CardContent>
       </Card>
     </main>

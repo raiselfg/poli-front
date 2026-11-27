@@ -16,7 +16,7 @@ export const imageSizeError =
   'Файл слишком большой. Максимальный размер — 10 Мб.';
 
 export type CategoryImageDraft = {
-  file: File | null;
+  file: File;
   alt: string;
 };
 
@@ -37,16 +37,9 @@ export function categoryQuery(id: string) {
 }
 
 export async function uploadCategoryImage({ file, alt }: CategoryImageDraft) {
-  if (file === null) throw new Error('Выберите изображение');
-  const description = alt.trim();
-  if (description.length === 0 || description.length > 200) {
-    throw new Error('Введите описание изображения длиной до 200 символов');
-  }
-  if (file.size > maxImageSize) throw new Error(imageSizeError);
-
   const body = new FormData();
   body.append('file', file);
-  body.append('alt', description);
+  body.append('alt', alt);
   return uploadedImageSchema.parse(
     await api('/admin/media', { method: 'POST', body })
   );

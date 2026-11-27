@@ -1,7 +1,9 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { CircleCheckIcon } from 'lucide-react';
+import { FetchError } from 'ofetch';
 import { Button } from '@workspace/ui/components/button';
 import { QueryState } from '@/components/query-state';
+import { errorMessage } from '@/lib/errors';
 import {
   confirmTelegramLink,
   createTelegramLink,
@@ -12,6 +14,7 @@ import {
 export function TelegramNotifications() {
   const query = useQuery(telegramQuery);
   const client = useQueryClient();
+  const { queryKey } = telegramQuery;
 
   const start = useMutation({
     mutationFn: createTelegramLink,
@@ -21,22 +24,34 @@ export function TelegramNotifications() {
     mutationFn: confirmTelegramLink,
     onSuccess: async ({ status }) => {
       if (status === 'connected') {
-        await client.invalidateQueries({ queryKey: telegramQuery.queryKey });
+        await client.cancelQueries({ queryKey });
+        client.setQueryData(queryKey, { status });
         start.reset();
       }
     },
   });
   const disconnect = useMutation({
     mutationFn: disconnectTelegram,
-    onSuccess: () =>
-      client.invalidateQueries({ queryKey: telegramQuery.queryKey }),
+    onSuccess: async (saved) => {
+      await client.cancelQueries({ queryKey });
+      client.setQueryData(queryKey, saved);
+      start.reset();
+      confirm.reset();
+    },
   });
 
   const status = query.data?.status;
   const busy = start.isPending || confirm.isPending || disconnect.isPending;
   const expired = confirm.data?.status === 'expired';
   const link = start.data;
-  const error = start.error || confirm.error || disconnect.error;
+  const error = disconnect.error ?? start.error ?? confirm.error;
+  const errorDetail =
+    error instanceof FetchError ? error.data?.detail : undefined;
+  const errorTitle = disconnect.error
+    ? 'Не удалось отключить Telegram.'
+    : start.error
+      ? 'Не удалось создать ссылку.'
+      : 'Не удалось проверить подключение.';
 
   return (
     <section
@@ -84,7 +99,12 @@ export function TelegramNotifications() {
       )}
       {error && (
         <p role="alert" className="text-sm text-destructive">
-          Не удалось выполнить действие. Попробуйте ещё раз.
+          {errorTitle}{' '}
+          {errorDetail === 'Telegram API unavailable'
+            ? 'Telegram временно недоступен. Повторите попытку чуть позже.'
+            : errorDetail === 'Telegram bot is not configured'
+              ? 'Бот ещё не настроен на сервере.'
+              : errorMessage(error)}
         </p>
       )}
 
@@ -119,7 +139,10 @@ export function TelegramNotifications() {
               <Button
                 variant={status === 'connected' ? 'outline' : 'default'}
                 disabled={busy}
-                onClick={() => start.mutate()}
+                onClick={() => {
+                  disconnect.reset();
+                  start.mutate();
+                }}
                 className="h-11 motion-reduce:transition-none"
               >
                 {expired

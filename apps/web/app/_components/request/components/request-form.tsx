@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { ArrowUpRight, Check } from 'lucide-react';
 import { Button } from '@workspace/ui/components/button';
@@ -52,6 +52,7 @@ export function RequestForm() {
     },
   });
   const [submissionError, setSubmissionError] = useState<string | null>(null);
+  const submitting = useRef(false);
 
   async function onSubmit(values: RequestInput) {
     const body = new FormData();
@@ -60,34 +61,40 @@ export function RequestForm() {
     body.set('comment', values.comment);
     body.set('consent', String(values.consent));
     for (const file of values.files) body.append('file', file);
-    try {
-      const response = await submitRequest(body);
-      if (!response.ok) {
-        setSubmissionError(response.message);
-        return;
+    const response = await submitRequest(body).catch(() => null);
+    if (response === null || !response.ok) {
+      if (response?.field !== undefined && response.message !== undefined) {
+        setError(response.field, { type: 'server', message: response.message });
+      } else {
+        setSubmissionError(
+          response?.message ??
+            'Не удалось подтвердить отправку. Позвоните по номеру из раздела «Контакты», чтобы узнать, получили ли мы заявку.'
+        );
       }
-
-      reset();
-      toast.success(response.message, {
-        description: response.description,
-        position: 'top-center',
-        className: 'request-success-toast',
-        icon: <Check size={22} aria-hidden="true" />,
-        closeButton: true,
-      });
-    } catch {
-      setSubmissionError(
-        'Не удалось отправить заявку. Попробуйте ещё раз или позвоните по номеру из раздела «Контакты».'
-      );
+      return;
     }
+
+    reset();
+    toast.success(response.message, {
+      description: response.description,
+      position: 'top-center',
+      className: 'request-success-toast',
+      icon: <Check size={22} aria-hidden="true" />,
+      closeButton: true,
+    });
   }
 
   return (
     <form
       noValidate
       onSubmit={(event) => {
+        event.preventDefault();
+        if (submitting.current) return;
+        submitting.current = true;
         setSubmissionError(null);
-        void handleSubmit(onSubmit)(event);
+        void handleSubmit(onSubmit)().finally(() => {
+          submitting.current = false;
+        });
       }}
       className="rounded-panel border-line bg-surface text-ink min-w-0 border p-5 sm:p-8"
     >
@@ -103,22 +110,34 @@ export function RequestForm() {
             <RequestNameField control={control} />
             <RequestPhoneField control={control} setValue={setValue} />
           </div>
-          <Field className={requestFieldClassName}>
-            <FieldLabel htmlFor="comment">Что нужно изготовить</FieldLabel>
-            <Controller
-              control={control}
-              name="comment"
-              render={({ field }) => (
+          <Controller
+            control={control}
+            name="comment"
+            render={({ field, fieldState: { error } }) => (
+              <Field
+                className={requestFieldClassName}
+                data-invalid={error !== undefined}
+              >
+                <FieldLabel htmlFor="comment">Что нужно изготовить</FieldLabel>
                 <Textarea
                   id="comment"
                   rows={3}
                   placeholder="Например: втулка 40×60 мм, 10 шт."
                   className={`${requestInputClassName} min-h-24`}
+                  aria-invalid={error !== undefined}
+                  aria-describedby={
+                    error !== undefined ? 'comment-error' : undefined
+                  }
                   {...field}
                 />
-              )}
-            />
-          </Field>
+                <FieldError
+                  id="comment-error"
+                  className="text-field-error"
+                  errors={[error]}
+                />
+              </Field>
+            )}
+          />
           <RequestFileField
             control={control}
             setError={setError}

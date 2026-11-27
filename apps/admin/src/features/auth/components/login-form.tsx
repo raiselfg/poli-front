@@ -12,13 +12,15 @@ import { notifyInvalidForm } from '@/lib/errors';
 import { loginSchema, type LoginValues } from '../login-schema';
 
 type LoginFormProps = {
-  onSuccess: (values: LoginValues) => Promise<void>;
+  onLogin: (values: LoginValues) => Promise<string | undefined>;
 };
 
-export function LoginForm({ onSuccess }: LoginFormProps) {
+export function LoginForm({ onLogin }: LoginFormProps) {
   const {
     register,
     handleSubmit,
+    setError,
+    clearErrors,
     formState: { errors, isSubmitting },
   } = useForm<LoginValues>({
     resolver: zodResolver(loginSchema),
@@ -27,9 +29,14 @@ export function LoginForm({ onSuccess }: LoginFormProps) {
 
   return (
     <form
-      onSubmit={handleSubmit(onSuccess, () =>
-        notifyInvalidForm('Не удалось войти')
+      onSubmit={handleSubmit(
+        async (values) => {
+          const message = await onLogin(values);
+          if (message) setError('root.server', { message });
+        },
+        () => notifyInvalidForm('Не удалось войти')
       )}
+      onChange={() => clearErrors('root.server')}
       noValidate
     >
       <FieldGroup>
@@ -39,6 +46,7 @@ export function LoginForm({ onSuccess }: LoginFormProps) {
           </FieldLabel>
           <Input
             id="login"
+            readOnly={isSubmitting}
             className="h-11"
             aria-required="true"
             autoComplete="username"
@@ -57,6 +65,7 @@ export function LoginForm({ onSuccess }: LoginFormProps) {
           </FieldLabel>
           <Input
             id="password"
+            readOnly={isSubmitting}
             className="h-11"
             type="password"
             aria-required="true"
@@ -70,13 +79,14 @@ export function LoginForm({ onSuccess }: LoginFormProps) {
             <FieldError id="password-error" errors={[errors.password]} />
           )}
         </Field>
+        <FieldError errors={[errors.root?.server]} />
         <Button
           type="submit"
           size="lg"
           className="h-11 w-full"
           disabled={isSubmitting}
         >
-          Войти
+          {isSubmitting ? 'Входим…' : 'Войти'}
         </Button>
       </FieldGroup>
     </form>

@@ -13,19 +13,26 @@ export const acceptedExtensions = [
   'dxf',
 ];
 
-const requestFileSchema = z
-  .file()
-  .min(1, 'Пустой файл нельзя прикрепить')
-  .max(maxFileSize, 'Каждый файл должен быть не больше 5 МБ')
-  .refine((file) => {
-    const extensionStart = file.name.lastIndexOf('.');
-    return (
-      extensionStart > 0 &&
-      acceptedExtensions.includes(
-        file.name.slice(extensionStart + 1).toLowerCase()
-      )
-    );
-  }, 'Неподдерживаемый формат файла');
+const requestFileSchema = z.file().superRefine((file, context) => {
+  const extensionStart = file.name.lastIndexOf('.');
+  let message: string;
+  if (file.size === 0) {
+    message = `Файл «${file.name}» пуст.`;
+  } else if (file.size > maxFileSize) {
+    message = `Файл «${file.name}» превышает 5 МБ.`;
+  } else if (
+    extensionStart <= 0 ||
+    !acceptedExtensions.includes(
+      file.name.slice(extensionStart + 1).toLowerCase()
+    )
+  ) {
+    message = `Неподдерживаемый формат файла «${file.name}».`;
+  } else {
+    return;
+  }
+
+  context.addIssue({ code: 'custom', message });
+});
 
 export const requestFilesSchema = z
   .array(requestFileSchema)
