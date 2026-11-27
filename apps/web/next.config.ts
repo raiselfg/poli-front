@@ -14,6 +14,14 @@ const nextConfig: NextConfig = {
     ],
     maximumRedirects: 0,
   },
+  headers() {
+    return Promise.resolve([
+      {
+        source: '/images/polyurethane-workshop-:width(384|750|1120).avif',
+        headers: [{ key: 'Cache-Control', value: 'public, max-age=86400' }],
+      },
+    ]);
+  },
   turbopack: {
     rules: {
       '*.css': {

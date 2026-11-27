@@ -15,6 +15,15 @@ const products = [
   'Детали по чертежу',
 ];
 
+const workshopSizes =
+  '(min-width: 64rem) calc((min(100vw, 82.5rem) - 8rem) / 2.25), (min-width: 40rem) min(100vw - 4rem, 36rem), min(100vw - 2.5rem, 36rem)';
+const workshopAvifSrcSet = [384, 750, 1120]
+  .map(
+    (width) =>
+      `/images/polyurethane-workshop-${String(width)}.avif ${String(width)}w`
+  )
+  .join(', ');
+
 function ProductLinks({ categories = [] }: { categories?: Category[] }) {
   const categoryIds = new Map(
     categories.map(({ id, title }) => [title.trim().toLowerCase(), id])
@@ -98,14 +107,21 @@ export function Hero() {
             </a>
           </div>
         </div>
-        <Image
-          src={workshopImage}
-          alt="Промышленный пресс с формой и полиуретановые заготовки в цехе"
-          loading="eager"
-          fetchPriority="high"
-          sizes="(min-width: 64rem) calc((min(100vw, 82.5rem) - 8rem) / 2.25), (min-width: 40rem) min(100vw - 4rem, 36rem), min(100vw - 2.5rem, 36rem)"
-          className="rounded-panel border-line landing:mx-0 landing:justify-self-end mx-auto h-auto w-full max-w-xl border object-cover"
-        />
+        <picture className="landing:mx-0 landing:justify-self-end mx-auto w-full max-w-xl">
+          <source
+            type="image/avif"
+            srcSet={workshopAvifSrcSet}
+            sizes={workshopSizes}
+          />
+          <Image
+            src={workshopImage}
+            alt="Промышленный пресс с формой и полиуретановые заготовки в цехе"
+            loading="eager"
+            fetchPriority="high"
+            sizes={workshopSizes}
+            className="rounded-panel border-line h-auto w-full border object-cover"
+          />
+        </picture>
       </div>
     </section>
   );

@@ -1,11 +1,12 @@
 'use client';
 
-import Image from 'next/image';
 import { useRef, useState } from 'react';
+import { useInView } from 'motion/react';
 import { ChevronLeft, ChevronRight, Maximize2 } from 'lucide-react';
 import { Button } from '@workspace/ui/components/button';
 import { Sheet, SheetTrigger } from '@workspace/ui/components/sheet';
 import type { Category } from '../../../_lib/catalog/catalog-schema';
+import { CatalogImage } from './catalog-image';
 import { CategoryPhotoTrack } from './category-photo-track';
 import { CategoryPhotoViewer } from './category-photo-viewer';
 import {
@@ -24,6 +25,11 @@ export function CategoryPhotoGallery({
   const [index, setIndex] = useState(0);
   const [open, setOpen] = useState(false);
   const cardTrack = useRef<PhotoTrackNavigation>(null);
+  const gallery = useRef<HTMLDivElement>(null);
+  const isNearViewport = useInView(gallery, {
+    margin: '400px 0px',
+    once: true,
+  });
   if (images.length === 0) return null;
 
   const activeIndex = index % images.length;
@@ -37,6 +43,7 @@ export function CategoryPhotoGallery({
   return (
     <Sheet open={open} onOpenChange={setOpen}>
       <div
+        ref={gallery}
         className="grid min-w-0 gap-2"
         onKeyDown={(event) => {
           if (hasMultipleImages)
@@ -59,6 +66,7 @@ export function CategoryPhotoGallery({
               index={activeIndex}
               ref={cardTrack}
               view="card"
+              loadAdjacent={isNearViewport}
               onStep={step}
             />
             <span
@@ -112,13 +120,15 @@ export function CategoryPhotoGallery({
                     setIndex(photoIndex);
                   }}
                 >
-                  <Image
-                    src={photo.url}
-                    alt=""
-                    fill
-                    sizes="80px"
-                    className="object-cover"
-                  />
+                  {isNearViewport ? (
+                    <CatalogImage
+                      image={photo}
+                      alt=""
+                      fill
+                      sizes="80px"
+                      className="object-cover"
+                    />
+                  ) : null}
                 </Button>
               ))}
             </div>

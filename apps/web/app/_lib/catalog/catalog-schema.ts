@@ -6,6 +6,15 @@ const categoryImageSchema = z.object({
   alt: z.string().nullable(),
   width: z.number().int().positive().nullable(),
   height: z.number().int().positive().nullable(),
+  variants: z
+    .array(
+      z.object({
+        url: z.url({ protocol: /^https?$/ }),
+        width: z.number().int().positive(),
+        height: z.number().int().positive(),
+      })
+    )
+    .default([]),
 });
 
 export const categorySchema = z.object({

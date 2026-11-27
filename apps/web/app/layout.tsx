@@ -22,6 +22,7 @@ const inter = Inter({
 
 const jetBrainsMono = JetBrains_Mono({
   subsets: ['latin', 'cyrillic'],
+  preload: false,
   weight: ['500', '700'],
   variable: '--font-jetbrains-mono',
 });

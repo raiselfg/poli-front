@@ -1,4 +1,3 @@
-import Image from 'next/image';
 import {
   animate,
   motion,
@@ -14,6 +13,7 @@ import {
 } from 'react';
 import { cn } from '@workspace/ui/lib/utils';
 import type { Category } from '../../../_lib/catalog/catalog-schema';
+import { CatalogImage } from './catalog-image';
 import type { PhotoDirection, PhotoTrackNavigation } from './photo-navigation';
 
 const slideOffsets = [-1, 0, 1];
@@ -22,6 +22,7 @@ const dragSlop = 8;
 type PhotoTrackProps = Pick<Category, 'images' | 'title'> & {
   index: number;
   view: 'card' | 'fullscreen';
+  loadAdjacent?: boolean;
   onStep: PhotoTrackNavigation['step'];
   ref: Ref<PhotoTrackNavigation>;
 };
@@ -31,6 +32,7 @@ export function CategoryPhotoTrack({
   title,
   index,
   view,
+  loadAdjacent = false,
   onStep,
   ref,
 }: PhotoTrackProps) {
@@ -132,7 +134,8 @@ export function CategoryPhotoTrack({
     settle(direction, width);
   }
 
-  const offsets = images.length > 1 ? slideOffsets : [0];
+  const offsets =
+    images.length > 1 && (fullscreen || loadAdjacent) ? slideOffsets : [0];
 
   return (
     <span
@@ -171,8 +174,8 @@ export function CategoryPhotoTrack({
                 offset > 0 && 'translate-x-full'
               )}
             >
-              <Image
-                src={image.url}
+              <CatalogImage
+                image={image}
                 alt={
                   offset === 0
                     ? alt !== ''
