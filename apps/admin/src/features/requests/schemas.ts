@@ -33,11 +33,41 @@ export const requestDetailSchema = z
 
 export type RequestFile = z.infer<typeof requestFileSchema>;
 
+export const noteFileExtensions = [
+  '.pdf',
+  '.jpg',
+  '.jpeg',
+  '.png',
+  '.webp',
+  '.docx',
+  '.dwg',
+  '.dxf',
+];
+
 export const requestNoteFormSchema = z.object({
   text: z.string().trim().min(1, 'Введите заметку'),
+  files: z
+    .array(z.file())
+    .max(5, 'Можно прикрепить до 5 файлов')
+    .refine(
+      (files) =>
+        files.every((file) => file.size > 0 && file.size <= 5 * 1024 * 1024),
+      'Выберите непустые файлы размером до 5 МБ каждый'
+    )
+    .refine(
+      (files) =>
+        files.every((file) =>
+          noteFileExtensions.some((extension) =>
+            file.name.toLowerCase().endsWith(extension)
+          )
+        ),
+      'Неподдерживаемый формат файла'
+    ),
 });
+export type RequestNoteForm = z.infer<typeof requestNoteFormSchema>;
 export const requestNoteSchema = z.object({
   id: uuid,
   text: z.string(),
   createdAt: z.string(),
+  files: z.array(requestFileSchema).default([]),
 });

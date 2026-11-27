@@ -7,6 +7,7 @@ import {
   requestNoteSchema,
   requestSchema,
   statusSchema,
+  type RequestNoteForm,
 } from './schemas';
 
 const requestListSchema = z.array(requestSchema);
@@ -30,8 +31,15 @@ export function requestQuery(id: string) {
 export function fetchRequestFile(
   requestId: string,
   fileId: string,
-  signal?: AbortSignal
+  signal?: AbortSignal,
+  noteId?: string
 ) {
+  if (noteId) {
+    return api(`/admin/requests/${requestId}/notes/${noteId}/files/${fileId}`, {
+      responseType: 'blob',
+      signal,
+    });
+  }
   return api(`/admin/requests/${requestId}/file`, {
     query: { file_id: fileId },
     responseType: 'blob',
@@ -39,11 +47,16 @@ export function fetchRequestFile(
   });
 }
 
-export function requestFileQuery(requestId: string, fileId: string) {
+export function requestFileQuery(
+  requestId: string,
+  fileId: string,
+  noteId?: string
+) {
   return queryOptions({
-    queryKey: ['request-file', requestId, fileId],
+    queryKey: ['request-file', requestId, noteId ?? null, fileId],
     meta: { errorTitle: 'Не удалось загрузить предпросмотр вложения' },
-    queryFn: ({ signal }) => fetchRequestFile(requestId, fileId, signal),
+    queryFn: ({ signal }) =>
+      fetchRequestFile(requestId, fileId, signal, noteId),
   });
 }
 
@@ -67,11 +80,22 @@ export function requestNotesQuery(requestId: string) {
   });
 }
 
-export async function addRequestNote(requestId: string, text: string) {
+export async function addRequestNote(
+  requestId: string,
+  values: RequestNoteForm
+) {
+  const { text, files } = requestNoteFormSchema.parse(values);
+  const endpoint = `/admin/requests/${requestId}/notes`;
+  if (files.length === 0) {
+    return requestNoteSchema.parse(
+      await api(endpoint, { method: 'POST', body: { text } })
+    );
+  }
+
+  const body = new FormData();
+  body.set('text', text);
+  for (const file of files) body.append('file', file);
   return requestNoteSchema.parse(
-    await api(`/admin/requests/${requestId}/notes`, {
-      method: 'POST',
-      body: requestNoteFormSchema.parse({ text }),
-    })
+    await api(endpoint + '/with-files', { method: 'POST', body })
   );
 }

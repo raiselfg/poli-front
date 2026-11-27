@@ -9,14 +9,16 @@ import type { RequestFile } from './schemas';
 
 export function RequestAttachment({
   requestId,
+  noteId,
   file,
 }: {
   requestId: string;
+  noteId?: string;
   file: RequestFile;
 }) {
   const client = useQueryClient();
   const isImage = file.mimeType.toLowerCase().startsWith('image/');
-  const fileQuery = requestFileQuery(requestId, file.id);
+  const fileQuery = requestFileQuery(requestId, file.id, noteId);
   const preview = useQuery({ ...fileQuery, enabled: isImage });
 
   async function download() {
@@ -27,8 +29,10 @@ export function RequestAttachment({
         (preview.isFetching
           ? await client
               .fetchQuery(fileQuery)
-              .catch(() => fetchRequestFile(requestId, file.id))
-          : await fetchRequestFile(requestId, file.id));
+              .catch(() =>
+                fetchRequestFile(requestId, file.id, undefined, noteId)
+              )
+          : await fetchRequestFile(requestId, file.id, undefined, noteId));
       const url = URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.href = url;
