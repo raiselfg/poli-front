@@ -10,6 +10,7 @@ import { SiteHeader } from './_components/site-header/site-header';
 
 const nunitoSans = Nunito_Sans({
   subsets: ['latin', 'cyrillic'],
+  preload: false,
   variable: '--font-sans',
 });
 

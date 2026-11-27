@@ -183,7 +183,12 @@ export function CategoryPhotoTrack({
                 width={fullscreen ? (image.width ?? 1200) : undefined}
                 height={fullscreen ? (image.height ?? 900) : undefined}
                 fill={!fullscreen}
-                unoptimized
+                sizes={
+                  fullscreen
+                    ? undefined
+                    : '(max-width: 700px) calc(100vw - 36px), (max-width: 900px) calc((100vw - 48px) * 0.5225), calc(min(100vw - 96px, 1320px) * 0.506)'
+                }
+                unoptimized={fullscreen}
                 draggable={false}
                 className={cn(
                   fullscreen

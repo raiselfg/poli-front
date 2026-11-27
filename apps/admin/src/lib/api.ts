@@ -3,7 +3,9 @@ import { z } from 'zod';
 
 export const apiBase = z
   .url()
-  .parse(import.meta.env.VITE_API_URL || 'https://api.poli.ru');
+  .parse(
+    import.meta.env.VITE_API_URL || 'https://api.alvinpoliurethane.ru/api/v1'
+  );
 
 export const api = ofetch.create({
   baseURL: apiBase,

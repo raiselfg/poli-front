@@ -2,6 +2,7 @@ import { Suspense } from 'react';
 import Image from 'next/image';
 import { unstable_rethrow } from 'next/navigation';
 import { ArrowDown, ArrowUpRight } from 'lucide-react';
+import workshopImage from '../../../public/images/polyurethane-workshop.webp';
 import { getCategories } from '../../_lib/catalog/catalog';
 import type { Category } from '../../_lib/catalog/catalog-schema';
 import { action, wrap } from '../landing-styles';
@@ -98,12 +99,11 @@ export function Hero() {
           </div>
         </div>
         <Image
-          src="/images/polyurethane-workshop.webp"
+          src={workshopImage}
           alt="Промышленный пресс с формой и полиуретановые заготовки в цехе"
-          width={1120}
-          height={1120}
-          preload
-          sizes="(max-width: 1023px) min(100vw, 560px), min(44vw, 560px)"
+          loading="eager"
+          fetchPriority="high"
+          sizes="(min-width: 64rem) calc((min(100vw, 82.5rem) - 8rem) / 2.25), (min-width: 40rem) min(100vw - 4rem, 36rem), min(100vw - 2.5rem, 36rem)"
           className="rounded-panel border-line landing:mx-0 landing:justify-self-end mx-auto h-auto w-full max-w-xl border object-cover"
         />
       </div>

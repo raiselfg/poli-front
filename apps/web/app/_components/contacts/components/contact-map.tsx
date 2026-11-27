@@ -1,4 +1,5 @@
 import type { Contacts } from '../../../_lib/contacts/contacts-schema';
+import { ContactMapFrame } from './contact-map-frame';
 
 export function ContactMap({
   latitude: latitudeValue,
@@ -20,14 +21,8 @@ export function ContactMap({
   });
 
   return (
-    <div className="min-h-map relative w-full max-w-[730px] min-w-0 min-[900px]:min-h-90 min-[900px]:flex-1">
-      <iframe
-        title="Расположение производства на Яндекс Картах"
-        src={`https://yandex.ru/map-widget/v1/?${mapParams.toString()}`}
-        loading="lazy"
-        allowFullScreen
-        className="border-line bg-surface rounded-panel absolute inset-0 size-full border"
-      />
-    </div>
+    <ContactMapFrame
+      src={`https://yandex.ru/map-widget/v1/?${mapParams.toString()}`}
+    />
   );
 }

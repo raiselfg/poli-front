@@ -27,9 +27,9 @@ cp apps/admin/.env.example apps/admin/.env.local
 pnpm --filter admin dev
 ```
 
-Для production укажите, например, `VITE_API_URL=https://api.poli.ru/api/v1` при сборке админки. Без переменной используется адрес `https://api.poli.ru`.
+Для production укажите `VITE_API_URL=https://api.alvinpoliurethane.ru/api/v1` при сборке админки. Этот же адрес используется по умолчанию.
 
-В настройках бэкенда добавьте точный origin админки в `ALLOWED_ORIGINS` (например, `https://admin.poli.ru` для production и origin Vite для локальной разработки). Авторизация использует cookie, поэтому production-размещение должно работать по HTTPS.
+В настройках бэкенда добавьте точный origin админки в `ALLOWED_ORIGINS` (`https://admin.alvinpoliurethane.ru` для production и origin Vite для локальной разработки). Авторизация использует cookie, поэтому production-размещение должно работать по HTTPS.
 
 ## Проверки и сборка
 

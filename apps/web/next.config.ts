@@ -8,6 +8,12 @@ const nextConfig: NextConfig = {
   partialPrefetching: true,
   experimental: { serverActions: { bodySizeLimit: '16mb' } },
   reactCompiler: true,
+  images: {
+    remotePatterns: [
+      new URL('https://s3.alvinpoliurethane.ru/poli-public/catalog/**'),
+    ],
+    maximumRedirects: 0,
+  },
   turbopack: {
     rules: {
       '*.css': {

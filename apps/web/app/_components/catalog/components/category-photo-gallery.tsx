@@ -116,7 +116,7 @@ export function CategoryPhotoGallery({
                     src={photo.url}
                     alt=""
                     fill
-                    unoptimized
+                    sizes="80px"
                     className="object-cover"
                   />
                 </Button>
