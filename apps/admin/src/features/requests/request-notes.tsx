@@ -5,6 +5,7 @@ import { Field, FieldError, FieldLabel } from '@workspace/ui/components/field';
 import { Input } from '@workspace/ui/components/input';
 import { Textarea } from '@workspace/ui/components/textarea';
 import { FetchError } from 'ofetch';
+import { toast } from 'sonner';
 import { useController, useForm } from 'react-hook-form';
 import { QueryState } from '@/components/query-state';
 import { date } from '@/lib/date';
@@ -12,6 +13,7 @@ import { errorMessage, notifyError } from '@/lib/errors';
 import { addRequestNote, requestNotesQuery } from './data';
 import { RequestAttachment } from './request-attachment';
 import {
+  MAX_NOTE_FILES,
   noteFileExtensions,
   requestNoteFormSchema,
   type RequestNoteForm,
@@ -26,18 +28,41 @@ export function RequestNotes({ requestId }: { requestId: string }) {
     defaultValues: { text: '', files: [] },
   });
   const add = useMutation({
+    mutationKey: options.queryKey,
     mutationFn: (values: RequestNoteForm) => addRequestNote(requestId, values),
-    onSuccess: async () => {
+    onSuccess: async (saved) => {
+      await client.cancelQueries({ queryKey: options.queryKey, exact: true });
+      client.setQueryData(
+        options.queryKey,
+        (current) =>
+          current && [saved, ...current.filter((note) => note.id !== saved.id)]
+      );
       form.reset();
+      toast.success('Заметка добавлена');
       await client.invalidateQueries({ queryKey: options.queryKey });
     },
-    onError: (error) =>
-      notifyError(
-        'Не удалось добавить заметку',
-        error instanceof FetchError && error.statusCode === 413
-          ? 'Проверьте размер вложений. Каждый файл должен быть не больше 5 МБ.'
-          : errorMessage(error)
-      ),
+    onError: (error) => {
+      const status = error instanceof FetchError ? error.statusCode : undefined;
+      if (status === 413 || status === 415) {
+        form.setError('files', {
+          type: 'server',
+          message:
+            status === 413
+              ? 'Проверьте размер вложений. Каждый файл должен быть не больше 5 МБ.'
+              : 'Проверьте, совпадает ли содержимое каждого файла с его расширением.',
+        });
+        return;
+      }
+      if (status === undefined || status >= 500) {
+        notifyError(
+          'Не удалось подтвердить сохранение',
+          'Проверьте историю заметок перед повторной отправкой.'
+        );
+        void client.invalidateQueries({ queryKey: options.queryKey });
+        return;
+      }
+      notifyError('Не удалось добавить заметку', errorMessage(error));
+    },
   });
   const {
     field,
@@ -62,7 +87,13 @@ export function RequestNotes({ requestId }: { requestId: string }) {
       </h2>
       <form
         className="space-y-3"
-        onSubmit={form.handleSubmit((values) => add.mutate(values))}
+        onSubmit={form.handleSubmit((values) => {
+          if (
+            !client.isMutating({ mutationKey: options.queryKey, exact: true })
+          ) {
+            add.mutate(values);
+          }
+        })}
         noValidate
       >
         <Field>
@@ -80,30 +111,55 @@ export function RequestNotes({ requestId }: { requestId: string }) {
         </Field>
         <Field>
           <FieldLabel htmlFor="request-note-files">Вложения</FieldLabel>
-          <Input
-            id="request-note-files"
-            type="file"
-            ref={fileInputRef}
-            multiple
-            accept={noteFileExtensions.join(',')}
-            disabled={add.isPending}
-            aria-invalid={Boolean(fileError)}
-            aria-describedby={
-              fileError
-                ? 'note-files-help request-note-files-error'
-                : 'note-files-help'
-            }
-            onBlur={onFilesBlur}
-            onChange={(event) => {
-              const selected = Array.from(event.currentTarget.files ?? []);
-              event.currentTarget.value = '';
-              if (selected.length > 0) {
-                form.setValue('files', [...files, ...selected], {
-                  shouldValidate: true,
-                });
+          <div className="relative min-w-0">
+            <Input
+              id="request-note-files"
+              type="file"
+              ref={fileInputRef}
+              className="peer absolute inset-0 size-full cursor-pointer opacity-0"
+              multiple
+              accept={noteFileExtensions.join(',')}
+              disabled={add.isPending}
+              aria-invalid={Boolean(fileError)}
+              aria-describedby={
+                fileError
+                  ? 'note-files-count note-files-help request-note-files-error'
+                  : 'note-files-count note-files-help'
               }
-            }}
-          />
+              onBlur={onFilesBlur}
+              onChange={(event) => {
+                const selected = Array.from(event.currentTarget.files ?? []);
+                event.currentTarget.value = '';
+                if (selected.length === 0) return;
+
+                const result = requestNoteFormSchema.shape.files.safeParse([
+                  ...files,
+                  ...selected,
+                ]);
+                if (!result.success) {
+                  form.setError('files', {
+                    type: 'validate',
+                    message: `${result.error.issues[0]?.message ?? 'Проверьте вложения'}. Выбранные в этот раз файлы не добавлены.`,
+                  });
+                  return;
+                }
+                form.clearErrors('files');
+                form.setValue('files', result.data, { shouldValidate: true });
+              }}
+            />
+            <div className="pointer-events-none flex min-h-11 flex-wrap items-center gap-x-3 gap-y-1 rounded-lg border px-3 py-2 text-sm peer-hover:bg-muted peer-focus-visible:border-ring peer-focus-visible:ring-3 peer-focus-visible:ring-ring/30 peer-disabled:opacity-50 peer-aria-invalid:border-destructive">
+              <span className="font-medium">Выбрать файлы</span>
+              <span
+                id="note-files-count"
+                aria-live="polite"
+                className="text-muted-foreground"
+              >
+                {files.length === 0
+                  ? 'Файлы не выбраны'
+                  : `Выбрано ${files.length} из ${MAX_NOTE_FILES}`}
+              </span>
+            </div>
+          </div>
           <p id="note-files-help" className="text-sm text-muted-foreground">
             До 5 файлов по 5 МБ. PDF, JPG, PNG, WebP, DOCX, DWG или DXF.
           </p>
