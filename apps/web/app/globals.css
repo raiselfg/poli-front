@@ -273,7 +273,6 @@
   --landing-section-space: 3rem;
   --landing-header-height: 4rem;
   --landing-hero-size: clamp(2rem, 9vw, 4.75rem);
-  --landing-contact-bar-height: calc(4rem + env(safe-area-inset-bottom));
   --landing-motion-ease: cubic-bezier(0.22, 0.8, 0.35, 1);
 }
 
@@ -299,22 +298,6 @@
 
 html:has(.landing) {
   scroll-padding-block-start: calc(var(--landing-header-height) + 1rem);
-}
-
-@media (width < 64rem) {
-  html:has(.landing-contact-bar):has(.landing-footer[data-home='true']) {
-    scroll-padding-block-end: var(--landing-contact-bar-height);
-  }
-
-  html:has(.landing-contact-bar) .landing-footer[data-home='true'] {
-    padding-block-end: calc(25px + var(--landing-contact-bar-height));
-  }
-
-  .landing-contact-bar {
-    padding: 0.5rem max(1.25rem, env(safe-area-inset-right))
-      calc(0.5rem + env(safe-area-inset-bottom))
-      max(1.25rem, env(safe-area-inset-left));
-  }
 }
 
 .landing,

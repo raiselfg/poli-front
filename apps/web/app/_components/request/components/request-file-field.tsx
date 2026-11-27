@@ -86,7 +86,7 @@ export function RequestFileField({
             <span className="rounded-chip bg-bg shrink-0 px-2 py-1 font-semibold">
               Добавить файлы
             </span>
-            <span className="truncate">
+            <span className="min-w-0">
               {files.length === 0
                 ? 'Файлы не выбраны'
                 : `${String(files.length)} из ${String(maxFiles)}`}
@@ -133,7 +133,7 @@ export function RequestFileField({
       </FieldDescription>
       <FieldError
         id="file-error"
-        className="text-field-error"
+        className="text-field-error wrap-anywhere"
         errors={[error]}
       />
     </Field>

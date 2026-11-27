@@ -9,7 +9,6 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { getContacts, getPhoneHref } from '../../../_lib/contacts/contacts';
-import { accentAction } from '../../landing-styles';
 import { ContactMap } from './contact-map';
 
 export async function ContactDetails() {
@@ -58,46 +57,18 @@ export async function ContactDetails() {
       href: whatsappHref,
     },
   ].filter(({ value }) => value !== '');
-  const shortcuts = [
-    { label: 'Позвонить', href: phoneHref ?? '' },
-    { label: 'Telegram', href: telegramHref },
-    { label: 'WhatsApp', href: whatsappHref },
-  ].filter(({ href }) => href !== '');
-
   return (
-    <>
-      <div className="mt-12 flex flex-col gap-8 pb-[70px] max-[700px]:mt-8 max-[700px]:pb-8 min-[900px]:flex-row min-[900px]:justify-between min-[900px]:gap-[50px] min-[900px]:pb-[100px]">
-        <ContactMap
-          latitude={contacts.latitude}
-          longitude={contacts.longitude}
-        />
-        <address className="divide-line text-ink grid w-full min-w-0 divide-y self-start not-italic min-[900px]:max-w-[min(40%,480px)]">
-          {rows.map((row) => (
-            <ContactRow key={`${row.label}:${row.value}`} {...row} />
-          ))}
-        </address>
-      </div>
-      {shortcuts.length > 0 ? (
-        <nav
-          aria-label="Быстрая связь"
-          className="landing-contact-bar border-line bg-bg landing:hidden fixed inset-x-0 bottom-0 z-40 flex gap-2 border-t"
-        >
-          {shortcuts.map(({ label, href }) => (
-            <a
-              key={label}
-              href={href}
-              className={
-                href === phoneHref
-                  ? `${accentAction} flex-1 px-2`
-                  : 'landing-control rounded-control border-ink bg-surface hover:bg-ink hover:text-surface inline-flex min-h-11 flex-1 items-center justify-center border px-2 text-sm font-bold'
-              }
-            >
-              {label}
-            </a>
-          ))}
-        </nav>
-      ) : null}
-    </>
+    <div className="mt-12 flex flex-col gap-8 pb-[70px] max-[700px]:mt-8 max-[700px]:pb-8 min-[900px]:flex-row min-[900px]:justify-between min-[900px]:gap-[50px] min-[900px]:pb-[100px]">
+      <address className="divide-line text-ink grid w-full min-w-0 divide-y self-start not-italic min-[900px]:order-last min-[900px]:max-w-[min(40%,480px)]">
+        {rows.map((row) => (
+          <ContactRow key={`${row.label}:${row.value}`} {...row} />
+        ))}
+      </address>
+      <ContactMap
+        latitude={contacts.latitude}
+        longitude={contacts.longitude}
+      />
+    </div>
   );
 }
 

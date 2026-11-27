@@ -16,7 +16,7 @@ import {
 } from './photo-navigation';
 
 const previewButtonClassName =
-  'absolute top-1/2 size-11 -translate-y-1/2 rounded-control border-white/80 bg-white/95 text-zinc-900 shadow-sm transition-[background-color,border-color,color,translate] duration-300 ease-in-out active:bg-zinc-200 active:not-aria-[haspopup]:translate-y-[calc(-50%+1px)] motion-reduce:transition-none pointer-coarse:hidden';
+  'absolute top-1/2 size-11 -translate-y-1/2 rounded-control border-white/80 bg-white/95 text-zinc-900 shadow-sm transition-[background-color,border-color,color,translate] duration-300 ease-in-out active:bg-zinc-200 active:not-aria-[haspopup]:translate-y-[calc(-50%+1px)] motion-reduce:transition-none dark:bg-white/95 dark:hover:bg-zinc-200 dark:hover:text-zinc-900 pointer-coarse:hidden';
 
 export function CategoryPhotoGallery({
   images,

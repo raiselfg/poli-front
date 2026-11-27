@@ -4,11 +4,10 @@ import { ThemeToggle } from '@/components/site-theme';
 import { brandName } from '@/lib/brand';
 import { copyrightYear, legalLinks, operator } from '@/lib/legal';
 import { catalogFooterWrap } from '../landing-styles';
-import { SiteFooterFrame } from './components/site-footer-frame';
 
 export function SiteFooter() {
   return (
-    <SiteFooterFrame>
+    <footer className="mt-auto pb-[max(25px,env(safe-area-inset-bottom))]">
       <div className={catalogFooterWrap}>
         <div className="border-line border-t pt-[22px]">
           <dl className="text-ink-muted mb-5 text-sm">
@@ -54,6 +53,6 @@ export function SiteFooter() {
           </div>
         </div>
       </div>
-    </SiteFooterFrame>
+    </footer>
   );
 }
