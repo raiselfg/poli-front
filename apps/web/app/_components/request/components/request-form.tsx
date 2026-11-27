@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { useForm } from 'react-hook-form';
+import { Controller, useForm } from 'react-hook-form';
 import { ArrowUpRight, Check } from 'lucide-react';
 import { Button } from '@workspace/ui/components/button';
 import {
@@ -32,7 +32,6 @@ import { RequestPhoneField } from './request-phone-field';
 
 export function RequestForm() {
   const {
-    register,
     control,
     handleSubmit,
     reset,
@@ -101,17 +100,23 @@ export function RequestForm() {
         </FieldLegend>
         <FieldGroup className="gap-0">
           <div className="landing:grid-cols-2 landing:gap-4 grid">
-            <RequestNameField control={control} register={register} />
+            <RequestNameField control={control} />
             <RequestPhoneField control={control} setValue={setValue} />
           </div>
           <Field className={requestFieldClassName}>
             <FieldLabel htmlFor="comment">Что нужно изготовить</FieldLabel>
-            <Textarea
-              id="comment"
-              rows={3}
-              placeholder="Например: втулка 40×60 мм, 10 шт."
-              className={`${requestInputClassName} min-h-24`}
-              {...register('comment')}
+            <Controller
+              control={control}
+              name="comment"
+              render={({ field }) => (
+                <Textarea
+                  id="comment"
+                  rows={3}
+                  placeholder="Например: втулка 40×60 мм, 10 шт."
+                  className={`${requestInputClassName} min-h-24`}
+                  {...field}
+                />
+              )}
             />
           </Field>
           <RequestFileField

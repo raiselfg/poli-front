@@ -1,4 +1,4 @@
-import { useFormState } from 'react-hook-form';
+import { useController } from 'react-hook-form';
 import { Field, FieldError, FieldLabel } from '@workspace/ui/components/field';
 import { Input } from '@workspace/ui/components/input';
 import {
@@ -9,11 +9,11 @@ import type { RequestFormMethods } from './request-form-resolver';
 
 export function RequestNameField({
   control,
-  register,
-}: Pick<RequestFormMethods, 'control' | 'register'>) {
+}: Pick<RequestFormMethods, 'control'>) {
   const {
-    errors: { name: error },
-  } = useFormState({ control, name: 'name', exact: true });
+    field: name,
+    fieldState: { error },
+  } = useController({ control, name: 'name' });
 
   return (
     <Field className={requestFieldClassName}>
@@ -26,7 +26,7 @@ export function RequestNameField({
         aria-describedby={error !== undefined ? 'name-error' : undefined}
         className={requestInputClassName}
         placeholder="Введите имя"
-        {...register('name')}
+        {...name}
       />
       <FieldError
         id="name-error"

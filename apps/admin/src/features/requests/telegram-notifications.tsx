@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { CircleCheckIcon } from 'lucide-react';
 import { Button } from '@workspace/ui/components/button';
 import { QueryState } from '@/components/query-state';
 import {
@@ -50,8 +51,12 @@ export function TelegramNotifications() {
           {status === 'unavailable' && 'Бот ещё не настроен на сервере.'}
           {status === 'disconnected' &&
             'Получайте уведомления о новых заявках.'}
-          {status === 'connected' &&
-            'Новые заявки приходят в подключённый чат.'}
+          {status === 'connected' && (
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-green-500/10 px-2 py-0.5 font-medium text-green-700 dark:text-green-400">
+              <CircleCheckIcon aria-hidden="true" className="size-3.5" />
+              Подключено
+            </span>
+          )}
         </p>
       </div>
 
