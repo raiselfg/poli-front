@@ -5,7 +5,7 @@ import { categoriesSchema, type Category } from './catalog-schema';
 export async function getCategories(): Promise<Category[]> {
   'use cache';
 
-  cacheLife({ stale: 30, revalidate: 30, expire: 60 });
+  cacheLife({ stale: 30, revalidate: 30, expire: 300 });
 
   const response = await api<Category[]>('/categories', {
     method: 'GET',

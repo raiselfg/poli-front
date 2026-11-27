@@ -6,7 +6,7 @@ import { contactsSchema, type Contacts } from './contacts-schema';
 export async function getContacts(): Promise<Contacts | null> {
   'use cache';
 
-  cacheLife({ stale: 30, revalidate: 30, expire: 60 });
+  cacheLife({ stale: 30, revalidate: 30, expire: 300 });
 
   try {
     const response = await api<Contacts>('/contacts', {
