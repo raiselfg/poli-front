@@ -32,3 +32,12 @@ export const requestDetailSchema = z
   }));
 
 export type RequestFile = z.infer<typeof requestFileSchema>;
+
+export const requestNoteFormSchema = z.object({
+  text: z.string().trim().min(1, 'Введите заметку'),
+});
+export const requestNoteSchema = z.object({
+  id: uuid,
+  text: z.string(),
+  createdAt: z.string(),
+});

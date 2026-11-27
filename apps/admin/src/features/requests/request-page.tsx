@@ -22,6 +22,7 @@ import { date } from '@/lib/date';
 import { errorMessage, notifyError } from '@/lib/errors';
 import { requestQuery, requestsQuery, updateRequestStatus } from './data';
 import { RequestAttachment } from './request-attachment';
+import { RequestNotes } from './request-notes';
 import { statusLabels } from './request-constants';
 import { statusSchema, type RequestStatus } from './schemas';
 
@@ -151,6 +152,7 @@ export function RequestPage({ requestId }: { requestId: string }) {
                 </div>
               ))}
             </dl>
+            <RequestNotes key={requestId} requestId={requestId} />
             <section
               aria-labelledby="request-files-heading"
               className="space-y-4 border-t pt-5"

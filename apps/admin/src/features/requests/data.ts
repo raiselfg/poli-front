@@ -1,7 +1,13 @@
 import { queryOptions } from '@tanstack/react-query';
 import { z } from 'zod';
 import { api } from '@/lib/api';
-import { requestDetailSchema, requestSchema, statusSchema } from './schemas';
+import {
+  requestDetailSchema,
+  requestNoteFormSchema,
+  requestNoteSchema,
+  requestSchema,
+  statusSchema,
+} from './schemas';
 
 const requestListSchema = z.array(requestSchema);
 
@@ -46,6 +52,26 @@ export async function updateRequestStatus(id: string, status: string) {
     await api(`/admin/requests/${id}`, {
       method: 'PATCH',
       body: { status: statusSchema.parse(status) },
+    })
+  );
+}
+
+export function requestNotesQuery(requestId: string) {
+  return queryOptions({
+    queryKey: ['request-notes', requestId],
+    meta: { errorTitle: 'Не удалось загрузить заметки' },
+    queryFn: async ({ signal }) =>
+      z
+        .array(requestNoteSchema)
+        .parse(await api(`/admin/requests/${requestId}/notes`, { signal })),
+  });
+}
+
+export async function addRequestNote(requestId: string, text: string) {
+  return requestNoteSchema.parse(
+    await api(`/admin/requests/${requestId}/notes`, {
+      method: 'POST',
+      body: requestNoteFormSchema.parse({ text }),
     })
   );
 }
