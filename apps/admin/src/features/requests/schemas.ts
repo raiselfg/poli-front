@@ -1,7 +1,15 @@
 import { z } from 'zod';
 
 const uuid = z.uuid();
-export const statusSchema = z.enum(['new', 'in_progress', 'completed']);
+export const statusSchema = z.enum([
+  'new',
+  'in_progress',
+  'clarifying',
+  'quote_sent',
+  'waiting_reply',
+  'completed',
+  'cancelled',
+]);
 export type RequestStatus = z.infer<typeof statusSchema>;
 const requestBase = {
   id: uuid,
