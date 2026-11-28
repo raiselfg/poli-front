@@ -152,7 +152,6 @@ export function RequestPage({ requestId }: { requestId: string }) {
                 </div>
               ))}
             </dl>
-            <RequestNotes key={requestId} requestId={requestId} />
             <section
               aria-labelledby="request-files-heading"
               className="space-y-4 border-t pt-5"
@@ -172,6 +171,7 @@ export function RequestPage({ requestId }: { requestId: string }) {
                 <p className="text-muted-foreground">Файлы не прикреплены</p>
               )}
             </section>
+            <RequestNotes key={requestId} requestId={requestId} />
           </CardContent>
         </Card>
       )}
