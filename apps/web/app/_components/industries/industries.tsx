@@ -85,14 +85,14 @@ export function Industries() {
                 {illustration}
               </svg>
             </div>
-            <p
+            <h3
               className={cn(
                 'px-4 pt-2 pb-4 leading-snug font-bold wrap-anywhere sm:px-5 sm:pb-5',
                 layout !== undefined && 'landing:text-xl'
               )}
             >
               {title}
-            </p>
+            </h3>
           </li>
         ))}
       </ul>

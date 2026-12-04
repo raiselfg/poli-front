@@ -25,21 +25,21 @@ const workshopAvifSrcSet = [384, 640, 750, 1120]
   .join(', ');
 
 function ProductLinks({ categories = [] }: { categories?: Category[] }) {
-  const categoryIds = new Map(
-    categories.map(({ id, title }) => [title.trim().toLowerCase(), id])
+  const categorySlugs = new Map(
+    categories.map(({ slug, title }) => [title.trim().toLowerCase(), slug])
   );
 
   return (
     <ul aria-label="Ассортимент" className="flex flex-wrap gap-2">
       {products.map((product) => {
-        const id = categoryIds.get(product.toLowerCase());
+        const slug = categorySlugs.get(product.toLowerCase());
         const fallback =
           product === 'Детали по чертежу' ? '#request' : '#catalog';
 
         return (
           <li key={product}>
             <a
-              href={id === undefined ? fallback : `#category-${id}`}
+              href={slug === undefined ? fallback : `#category-${slug}`}
               className="landing-control rounded-chip border-ink hover:bg-ink hover:text-surface inline-flex min-h-8 items-center border px-2.5 py-1 text-sm font-medium"
             >
               {product}
@@ -115,7 +115,7 @@ export function Hero() {
           />
           <Image
             src={workshopImage}
-            alt="Промышленный пресс с формой и полиуретановые заготовки в цехе"
+            alt="Промышленный пресс с формой и заготовки полиуретановых изделий на производстве в Санкт-Петербурге"
             loading="eager"
             fetchPriority="high"
             sizes={workshopSizes}

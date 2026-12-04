@@ -4,6 +4,7 @@ import type { NextConfig } from 'next';
 const nextConfig: NextConfig = {
   output: 'standalone',
   outputFileTracingRoot: path.join(__dirname, '../..'),
+  poweredByHeader: false,
   cacheComponents: true,
   partialPrefetching: true,
   experimental: { serverActions: { bodySizeLimit: '16mb' } },
@@ -19,6 +20,20 @@ const nextConfig: NextConfig = {
       {
         source: '/images/polyurethane-workshop-:width(384|640|750|1120).avif',
         headers: [{ key: 'Cache-Control', value: 'public, max-age=86400' }],
+      },
+      {
+        source: '/images/:file(alvin-logo.svg|alvin-share.png)',
+        headers: [{ key: 'Cache-Control', value: 'public, max-age=86400' }],
+      },
+      {
+        source: '/(.*)',
+        headers: [
+          { key: 'X-Content-Type-Options', value: 'nosniff' },
+          {
+            key: 'Referrer-Policy',
+            value: 'strict-origin-when-cross-origin',
+          },
+        ],
       },
     ]);
   },

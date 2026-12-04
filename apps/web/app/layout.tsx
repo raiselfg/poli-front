@@ -1,9 +1,16 @@
 import type { Metadata, Viewport } from 'next';
 import { Inter, JetBrains_Mono, Nunito_Sans } from 'next/font/google';
-import { z } from 'zod';
 import './globals.css';
 import { SiteToaster } from '@/components/site-theme';
 import { brandName } from '@/lib/brand';
+import {
+  defaultDescription,
+  defaultShareImage,
+  defaultTitle,
+  metadataBase,
+  siteKeywords,
+  siteVerification,
+} from '@/lib/site';
 import { themeScript } from '@/lib/theme';
 import { SiteFooter } from './_components/site-footer/site-footer';
 import { SiteHeader } from './_components/site-header/site-header';
@@ -27,43 +34,50 @@ const jetBrainsMono = JetBrains_Mono({
   variable: '--font-jetbrains-mono',
 });
 
-const siteUrl = process.env.SITE_URL?.trim() ?? '';
-const metadataBase =
-  siteUrl === ''
-    ? undefined
-    : new URL(z.url({ protocol: /^https?$/ }).parse(siteUrl));
-
 export const metadata: Metadata = {
   metadataBase,
   applicationName: brandName,
   title: {
-    default: `${brandName} — полиуретановые изделия на заказ в Санкт-Петербурге`,
-    template: `%s | ${brandName}`,
+    default: defaultTitle,
+    template: `%s — ${brandName}`,
   },
-  description: `«${brandName}» — производство изделий из полиуретана в Санкт-Петербурге. Изготавливаем втулки, отбойники, демпферы, манжеты и детали по чертежу, ТЗ или фото.`,
+  description: defaultDescription,
+  keywords: siteKeywords,
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      'max-image-preview': 'large',
+      'max-snippet': -1,
+      'max-video-preview': -1,
+    },
+  },
   openGraph: {
     type: 'website',
     siteName: brandName,
     locale: 'ru_RU',
-    images:
-      metadataBase === undefined
-        ? undefined
-        : [
-            {
-              url: '/images/alvin-share.png',
-              width: 1200,
-              height: 630,
-              type: 'image/png',
-              alt: `${brandName} — полиуретановые изделия на заказ`,
-            },
-          ],
+    title: defaultTitle,
+    description: defaultDescription,
+    images: metadataBase === undefined ? undefined : [defaultShareImage],
   },
   twitter: {
     card: metadataBase === undefined ? 'summary' : 'summary_large_image',
+    title: defaultTitle,
+    description: defaultDescription,
+    images: metadataBase === undefined ? undefined : [defaultShareImage.url],
   },
+  verification: siteVerification,
 };
 
-export const viewport: Viewport = { viewportFit: 'cover' };
+export const viewport: Viewport = {
+  viewportFit: 'cover',
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: '#f4f4f2' },
+    { media: '(prefers-color-scheme: dark)', color: '#181c1e' },
+  ],
+};
 
 export default function RootLayout({ children }: LayoutProps<'/'>) {
   return (

@@ -162,6 +162,9 @@ export function CategoryPhotoTrack({
           );
           if (image === undefined) return null;
           const alt = image.alt?.trim() ?? '';
+          const fallbackAlt = title.toLowerCase().includes('полиуретан')
+            ? `${title}, фото ${String(index + 1)}`
+            : `${title} из полиуретана, фото ${String(index + 1)}`;
 
           return (
             <span
@@ -176,13 +179,7 @@ export function CategoryPhotoTrack({
             >
               <CatalogImage
                 image={image}
-                alt={
-                  offset === 0
-                    ? alt !== ''
-                      ? alt
-                      : `${title}, фото ${String(index + 1)}`
-                    : ''
-                }
+                alt={offset === 0 ? (alt !== '' ? alt : fallbackAlt) : ''}
                 width={fullscreen ? (image.width ?? 1200) : undefined}
                 height={fullscreen ? (image.height ?? 900) : undefined}
                 fill={!fullscreen}

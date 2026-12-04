@@ -17,7 +17,7 @@ export function Catalog() {
             id="catalog-title"
             className="text-[length:calc(clamp(28px,4.35vw,60px)*var(--text-scale))] leading-[0.98] font-medium tracking-[-0.045em] wrap-anywhere hyphens-auto max-[700px]:text-[length:calc(clamp(27px,7vw,42px)*var(--text-scale))]"
           >
-            Что мы изготавливаем
+            Продукция из полиуретана
           </h2>
           <a href="#request" className={accentAction}>
             Изготовление на заказ

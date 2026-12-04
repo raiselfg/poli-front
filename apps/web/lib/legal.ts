@@ -12,6 +12,7 @@ export const operator = {
 };
 
 export const legalUpdatedAt = '13 ноября 2026 года';
+export const legalUpdatedAtIso = '2026-11-13';
 
 export const copyrightYear = 2026;
 

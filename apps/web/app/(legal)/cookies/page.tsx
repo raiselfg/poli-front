@@ -7,6 +7,13 @@ export const metadata: Metadata = {
   title: 'Политика использования cookie',
   description:
     'Сайт производства полиуретановых изделий не использует файлы cookie, аналитические трекеры и идентификаторы в локальном хранилище браузера.',
+  alternates: { canonical: '/cookies' },
+  openGraph: {
+    url: '/cookies',
+    title: 'Политика использования cookie',
+    description:
+      'Сайт производства полиуретановых изделий не использует файлы cookie, аналитические трекеры и идентификаторы в локальном хранилище браузера.',
+  },
 };
 
 export default function CookiesPage() {

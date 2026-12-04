@@ -27,9 +27,12 @@ const terms = [
 export function OrderTerms() {
   return (
     <section
-      aria-label="Условия заказа"
+      aria-labelledby="order-terms-title"
       className="bg-dark-panel text-on-dark border-line-dark border-y py-8 sm:py-12 lg:py-16"
     >
+      <h2 id="order-terms-title" className="sr-only">
+        Условия заказа полиуретановых изделий
+      </h2>
       <dl className={`${wrap} landing:grid-cols-4 grid gap-4 sm:grid-cols-2`}>
         {terms.map(({ icon: Icon, title, text }) => (
           <div

@@ -43,13 +43,20 @@ export function Category({ category, index }: CategoryProps) {
       </div>
       <div className="flex min-w-0 flex-col justify-center py-3 max-[700px]:pt-5">
         <div>
-          <h3 className="m-0 text-[length:calc(clamp(42px,4vw,60px)*var(--text-scale))] leading-none font-[550] tracking-[-0.055em] wrap-anywhere hyphens-auto max-[900px]:text-[clamp(1.625rem,3.6vw,2rem)] max-[900px]:leading-tight max-[700px]:text-[clamp(1.5rem,6.5vw,2rem)]">
+          <h3
+            id={`category-title-${category.slug}`}
+            className="m-0 text-[length:calc(clamp(42px,4vw,60px)*var(--text-scale))] leading-none font-[550] tracking-[-0.055em] wrap-anywhere hyphens-auto max-[900px]:text-[clamp(1.625rem,3.6vw,2rem)] max-[900px]:leading-tight max-[700px]:text-[clamp(1.5rem,6.5vw,2rem)]"
+          >
             {category.title}
           </h3>
           <p className="text-ink-muted my-5 max-w-[310px] text-[length:calc(15px*var(--text-scale))] leading-[1.7] wrap-anywhere max-[700px]:my-[15px]">
             {category.description}
           </p>
-          <a href="#request" className={`${textLink} group/calculate`}>
+          <a
+            href="#request"
+            aria-label={`Рассчитать изготовление: ${category.title}`}
+            className={`${textLink} group/calculate`}
+          >
             Рассчитать
             <ArrowUpRight
               size={18}
@@ -63,7 +70,11 @@ export function Category({ category, index }: CategoryProps) {
   );
 
   return (
-    <article id={`category-${category.id}`} className="group scroll-mt-6">
+    <article
+      id={`category-${category.slug}`}
+      aria-labelledby={`category-title-${category.slug}`}
+      className="group scroll-mt-6"
+    >
       {content}
     </article>
   );
