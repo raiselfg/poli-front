@@ -26,9 +26,9 @@ export default function Home() {
       <Catalog />
       <Industries />
       <OrderTerms />
-      <Faq />
       <Request />
       <Contacts />
+      <Faq />
     </main>
   );
 }
