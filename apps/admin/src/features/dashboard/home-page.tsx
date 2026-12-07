@@ -1,7 +1,7 @@
 import { Link } from '@tanstack/react-router';
 import { useQuery } from '@tanstack/react-query';
 import { ChevronRight, Folder, Phone } from 'lucide-react';
-import { requestsQuery } from '@/features/requests/data';
+import { requestsSummaryQuery } from '@/features/requests/data';
 import { QueryState } from '@/components/query-state';
 import { statusSchema } from '@/features/requests/schemas';
 import { statusLabels } from '@/features/requests/request-constants';
@@ -22,7 +22,7 @@ const siteSettings = [
 ] as const;
 
 export function Home() {
-  const query = useQuery(requestsQuery);
+  const query = useQuery(requestsSummaryQuery);
   return (
     <div className="space-y-8">
       <div className="space-y-1">
@@ -50,10 +50,7 @@ export function Home() {
                   {statusLabels[status]}
                 </span>
                 <p className="mt-2 text-2xl font-semibold">
-                  {
-                    query.data.filter((request) => request.status === status)
-                      .length
-                  }
+                  {query.data[status] ?? 0}
                 </p>
               </Link>
             ))}

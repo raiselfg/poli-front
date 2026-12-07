@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next';
-import { Inter, JetBrains_Mono, Nunito_Sans } from 'next/font/google';
+import { Inter, JetBrains_Mono } from 'next/font/google';
 import './globals.css';
 import { SiteToaster } from '@/components/site-theme';
 import { brandName } from '@/lib/brand';
@@ -14,12 +14,6 @@ import {
 import { themeScript } from '@/lib/theme';
 import { SiteFooter } from './_components/site-footer/site-footer';
 import { SiteHeader } from './_components/site-header/site-header';
-
-const nunitoSans = Nunito_Sans({
-  subsets: ['latin', 'cyrillic'],
-  preload: false,
-  variable: '--font-sans',
-});
 
 const inter = Inter({
   subsets: ['latin', 'cyrillic'],
@@ -85,9 +79,15 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
       lang="ru"
       data-scroll-behavior="smooth"
       suppressHydrationWarning
-      className={`h-full scroll-pt-[88px] font-sans antialiased motion-safe:scroll-smooth max-[700px]:scroll-pt-[74px] ${nunitoSans.variable} ${inter.variable} ${jetBrainsMono.variable}`}
+      className={`h-full scroll-pt-[88px] font-sans antialiased motion-safe:scroll-smooth max-[700px]:scroll-pt-[74px] ${inter.variable} ${jetBrainsMono.variable}`}
     >
       <head>
+        <link
+          rel="preconnect"
+          href="https://s3.alvinpoliurethane.ru"
+          crossOrigin="anonymous"
+        />
+        <link rel="dns-prefetch" href="https://s3.alvinpoliurethane.ru" />
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
       <body className="flex min-h-full flex-col">

@@ -1,8 +1,5 @@
 import type { FieldErrors, Resolver, UseFormReturn } from 'react-hook-form';
-import {
-  requestSchema,
-  type RequestInput,
-} from '../../../_lib/requests/request-schema';
+import type { RequestInput } from '../../../_lib/requests/request-schema';
 
 export type RequestFormValues = {
   name: string;
@@ -15,7 +12,9 @@ export const resolveRequest: Resolver<
   RequestFormValues,
   undefined,
   RequestInput
-> = (values) => {
+> = async (values) => {
+  const { requestSchema } =
+    await import('../../../_lib/requests/request-schema');
   const result = requestSchema.safeParse(values);
   if (result.success) return { values: result.data, errors: {} };
 

@@ -12,8 +12,7 @@ import { Input } from '@workspace/ui/components/input';
 import {
   acceptedExtensions,
   maxFiles,
-  requestFilesSchema,
-} from '../../../_lib/requests/request-schema';
+} from '../../../_lib/requests/request-constants';
 import type { RequestFormMethods } from './request-form-resolver';
 import { requestFieldClassName } from './request-field-styles';
 
@@ -64,19 +63,28 @@ export function RequestFileField({
               event.currentTarget.value = '';
               if (selected.length === 0) return;
 
-              const result = requestFilesSchema.safeParse([
-                ...files,
-                ...selected,
-              ]);
-              if (!result.success) {
-                setError('files', {
-                  message: result.error.issues[0]?.message,
-                  type: 'validate',
+              void import('../../../_lib/requests/request-schema')
+                .then(({ requestFilesSchema }) => {
+                  const result = requestFilesSchema.safeParse([
+                    ...files,
+                    ...selected,
+                  ]);
+                  if (!result.success) {
+                    setError('files', {
+                      message: result.error.issues[0]?.message,
+                      type: 'validate',
+                    });
+                    return;
+                  }
+                  clearErrors('files');
+                  onChange(result.data);
+                })
+                .catch(() => {
+                  setError('files', {
+                    message: 'Не удалось проверить выбранные файлы.',
+                    type: 'validate',
+                  });
                 });
-                return;
-              }
-              clearErrors('files');
-              onChange(result.data);
             }}
           />
           <span
@@ -112,9 +120,7 @@ export function RequestFileField({
                   className="landing-control text-ink-muted hover:bg-line size-11 shrink-0 transition-none"
                   onClick={() => {
                     clearErrors('files');
-                    onChange(
-                      files.filter((_, position) => position !== index)
-                    );
+                    onChange(files.filter((_, position) => position !== index));
                     setFocus('files');
                   }}
                 >

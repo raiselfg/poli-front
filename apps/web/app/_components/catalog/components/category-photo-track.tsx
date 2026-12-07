@@ -1,10 +1,4 @@
 import {
-  animate,
-  motion,
-  useMotionValue,
-  useReducedMotion,
-} from 'motion/react';
-import {
   useImperativeHandle,
   useLayoutEffect,
   useRef,
@@ -18,6 +12,7 @@ import type { PhotoDirection, PhotoTrackNavigation } from './photo-navigation';
 
 const slideOffsets = [-1, 0, 1];
 const dragSlop = 8;
+const slideTiming = 'cubic-bezier(0.22, 0.8, 0.35, 1)';
 
 type PhotoTrackProps = Pick<Category, 'images' | 'title'> & {
   index: number;
@@ -37,35 +32,92 @@ export function CategoryPhotoTrack({
   ref,
 }: PhotoTrackProps) {
   const stage = useRef<HTMLSpanElement>(null);
-  const x = useMotionValue(0);
-  const reduceMotion = useReducedMotion();
+  const track = useRef<HTMLSpanElement>(null);
+  const animating = useRef(false);
+  const currentOffset = useRef(0);
+  const cleanupAnimation = useRef<(() => void) | null>(null);
   const start = useRef<{ x: number; y: number; dragging: boolean } | null>(
     null
   );
   const suppressClick = useRef(false);
   const fullscreen = view === 'fullscreen';
 
+  function resetTrack() {
+    cleanupAnimation.current?.();
+    cleanupAnimation.current = null;
+    animating.current = false;
+    currentOffset.current = 0;
+    const node = track.current;
+    if (node !== null) {
+      node.style.transition = 'none';
+      node.style.transform = 'translate3d(0, 0, 0)';
+    }
+  }
+
   useLayoutEffect(() => {
-    x.jump(0);
-    return () => {
-      x.stop();
-    };
-  }, [index, x]);
+    resetTrack();
+    return resetTrack;
+  }, [index]);
 
   function settle(direction: PhotoDirection | 0, width: number) {
-    void animate(x, -direction * width, {
-      duration: reduceMotion === true ? 0 : direction === 0 ? 0.28 : 0.42,
-      ease: [0.22, 0.8, 0.35, 1],
-      onComplete: () => {
-        if (direction !== 0) onStep(direction);
-      },
-    });
+    cleanupAnimation.current?.();
+    cleanupAnimation.current = null;
+    const node = track.current;
+    const targetX = -direction * width;
+    const reduceMotion =
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    if (node === null || reduceMotion || currentOffset.current === targetX) {
+      animating.current = false;
+      currentOffset.current = targetX;
+      if (node !== null) {
+        node.style.transition = 'none';
+        node.style.transform = `translate3d(${String(targetX)}px, 0, 0)`;
+      }
+      if (direction !== 0) onStep(direction);
+      return;
+    }
+
+    const durationMs = direction === 0 ? 280 : 420;
+    animating.current = true;
+    currentOffset.current = targetX;
+    // Ensure starting position is committed before enabling transform transition.
+    node.getBoundingClientRect();
+    node.style.transition = `transform ${String(durationMs)}ms ${slideTiming}`;
+    node.style.transform = `translate3d(${String(targetX)}px, 0, 0)`;
+
+    let done = false;
+    let timer = 0;
+    const finish = () => {
+      if (done) return;
+      done = true;
+      window.clearTimeout(timer);
+      node.removeEventListener('transitionend', onTransitionEnd);
+      cleanupAnimation.current = null;
+      animating.current = false;
+      if (direction !== 0) onStep(direction);
+    };
+
+    const onTransitionEnd = (event: TransitionEvent) => {
+      if (event.target === node && event.propertyName === 'transform') {
+        finish();
+      }
+    };
+
+    node.addEventListener('transitionend', onTransitionEnd);
+    timer = window.setTimeout(finish, durationMs + 50);
+    cleanupAnimation.current = () => {
+      done = true;
+      window.clearTimeout(timer);
+      node.removeEventListener('transitionend', onTransitionEnd);
+    };
   }
 
   useImperativeHandle(ref, () => ({
     step(direction) {
       const width = stage.current?.clientWidth ?? 0;
-      if (width > 0 && !x.isAnimating() && start.current?.dragging !== true) {
+      if (width > 0 && !animating.current && start.current?.dragging !== true) {
         settle(direction, width);
       }
     },
@@ -78,13 +130,13 @@ export function CategoryPhotoTrack({
   }
 
   function startDrag(event: PointerEvent<HTMLSpanElement>) {
-    const animating = x.isAnimating();
-    suppressClick.current = animating;
+    const isMoving = animating.current;
+    suppressClick.current = isMoving;
     if (
       images.length < 2 ||
       event.pointerType !== 'touch' ||
       !event.isPrimary ||
-      animating
+      isMoving
     ) {
       cancelDrag();
       return;
@@ -110,10 +162,20 @@ export function CategoryPhotoTrack({
       suppressClick.current = true;
     }
 
-    if (reduceMotion === true) return;
+    if (
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    ) {
+      return;
+    }
 
     const width = event.currentTarget.clientWidth;
-    x.set(Math.max(-width, Math.min(width, dx)));
+    const clamped = Math.max(-width, Math.min(width, dx));
+    currentOffset.current = clamped;
+    if (track.current !== null) {
+      track.current.style.transition = 'none';
+      track.current.style.transform = `translate3d(${String(clamped)}px, 0, 0)`;
+    }
   }
 
   function endDrag(event: PointerEvent<HTMLSpanElement>) {
@@ -155,7 +217,7 @@ export function CategoryPhotoTrack({
         }
       }}
     >
-      <motion.span className="absolute inset-0" style={{ x }}>
+      <span ref={track} className="absolute inset-0">
         {offsets.map((offset) => {
           const image = images.at(
             (index + offset + images.length) % images.length
@@ -200,7 +262,7 @@ export function CategoryPhotoTrack({
             </span>
           );
         })}
-      </motion.span>
+      </span>
     </span>
   );
 }

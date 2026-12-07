@@ -1,10 +1,10 @@
 'use client';
 
 import { useRef, useState } from 'react';
-import { useInView } from 'motion/react';
 import { ChevronLeft, ChevronRight, Maximize2 } from 'lucide-react';
 import { Button } from '@workspace/ui/components/button';
 import { Sheet, SheetTrigger } from '@workspace/ui/components/sheet';
+import { useInView } from '@/lib/use-in-view';
 import type { Category } from '../../../_lib/catalog/catalog-schema';
 import { CatalogImage } from './catalog-image';
 import { CategoryPhotoTrack } from './category-photo-track';

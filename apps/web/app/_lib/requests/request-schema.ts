@@ -1,17 +1,7 @@
 import { z } from 'zod';
+import { acceptedExtensions, maxFiles, maxFileSize } from './request-constants';
 
-export const maxFiles = 3;
-export const maxFileSize = 5 * 1024 * 1024;
-export const acceptedExtensions = [
-  'pdf',
-  'jpg',
-  'jpeg',
-  'png',
-  'webp',
-  'docx',
-  'dwg',
-  'dxf',
-];
+export { acceptedExtensions, maxFiles, maxFileSize };
 
 const requestFileSchema = z.file().superRefine((file, context) => {
   const extensionStart = file.name.lastIndexOf('.');

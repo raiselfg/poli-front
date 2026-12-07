@@ -1,4 +1,4 @@
-import { cacheLife } from 'next/cache';
+import { cacheLife, cacheTag } from 'next/cache';
 import { FetchError } from 'ofetch';
 import { api } from '@/lib/api';
 import { contactsSchema, type Contacts } from './contacts-schema';
@@ -6,7 +6,8 @@ import { contactsSchema, type Contacts } from './contacts-schema';
 export async function getContacts(): Promise<Contacts | null> {
   'use cache';
 
-  cacheLife({ stale: 30, revalidate: 30, expire: 300 });
+  cacheTag('contacts');
+  cacheLife({ stale: 300, revalidate: 3600, expire: 86400 });
 
   try {
     const response = await api<Contacts>('/contacts', {

@@ -11,12 +11,22 @@ import {
 } from './schemas';
 
 const requestListSchema = z.array(requestSchema);
+const requestSummarySchema = z.record(statusSchema, z.number());
 
 export const requestsQuery = queryOptions({
   queryKey: ['requests'],
   meta: { errorTitle: 'Не удалось загрузить заявки' },
   queryFn: async ({ signal }) =>
     requestListSchema.parse(await api('/admin/requests', { signal })),
+});
+
+export const requestsSummaryQuery = queryOptions({
+  queryKey: [...requestsQuery.queryKey, 'summary'],
+  meta: { errorTitle: 'Не удалось загрузить сводку заявок' },
+  queryFn: async ({ signal }) =>
+    requestSummarySchema.parse(
+      await api('/admin/requests/summary', { signal })
+    ),
 });
 
 export function requestQuery(id: string) {
@@ -55,6 +65,8 @@ export function requestFileQuery(
   return queryOptions({
     queryKey: ['request-file', requestId, noteId ?? null, fileId],
     meta: { errorTitle: 'Не удалось загрузить предпросмотр вложения' },
+    staleTime: Infinity,
+    gcTime: 10 * 60_000,
     queryFn: ({ signal }) =>
       fetchRequestFile(requestId, fileId, signal, noteId),
   });

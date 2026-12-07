@@ -12,6 +12,7 @@ import { toast } from 'sonner';
 import { LoginForm } from './login-form';
 import { api, userSchema } from '@/lib/api';
 import { errorMessage } from '@/lib/errors';
+import { sessionQuery } from '@/lib/query-client';
 import type { LoginValues } from '../login-schema';
 
 export function LoginPage() {
@@ -19,8 +20,9 @@ export function LoginPage() {
   const queryClient = useQueryClient();
 
   async function login(values: LoginValues) {
+    let user;
     try {
-      userSchema.parse(
+      user = userSchema.parse(
         await api('/auth/login', { method: 'POST', body: values })
       );
     } catch (error) {
@@ -30,6 +32,7 @@ export function LoginPage() {
     }
 
     queryClient.clear();
+    queryClient.setQueryData(sessionQuery.queryKey, user);
     toast.success('Вход выполнен');
     await navigate({ to: '/' });
   }

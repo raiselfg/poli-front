@@ -24,6 +24,13 @@ import {
 const imagesHelp =
   'Добавляйте изображения по одному: выберите файл, укажите описание и нажмите «Добавить изображение».';
 
+function thumbnailUrl(image: CategoryFormValues['images'][number]): string {
+  const variant = [...(image.variants ?? [])]
+    .filter((item) => item.width >= 192)
+    .sort((a, b) => a.width - b.width)[0];
+  return variant?.url ?? image.url;
+}
+
 type CategoryImagesProps = CategoryImageUploadProps & {
   onRemove: (id: string) => void;
   form: Pick<
@@ -64,8 +71,10 @@ export function CategoryImages({
           className="flex flex-wrap items-start gap-4 border-b pb-4"
         >
           <img
-            src={image.url}
+            src={thumbnailUrl(image)}
             alt={image.alt}
+            loading="lazy"
+            decoding="async"
             className="size-24 rounded-md object-cover"
           />
           <div className="min-w-0 flex-1 basis-48">

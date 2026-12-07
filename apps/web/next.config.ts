@@ -19,11 +19,21 @@ const nextConfig: NextConfig = {
     return Promise.resolve([
       {
         source: '/images/polyurethane-workshop-:width(384|640|750|1120).avif',
-        headers: [{ key: 'Cache-Control', value: 'public, max-age=86400' }],
+        headers: [
+          {
+            key: 'Cache-Control',
+            value: 'public, max-age=604800, stale-while-revalidate=86400',
+          },
+        ],
       },
       {
         source: '/images/:file(alvin-logo.svg|alvin-share.png)',
-        headers: [{ key: 'Cache-Control', value: 'public, max-age=86400' }],
+        headers: [
+          {
+            key: 'Cache-Control',
+            value: 'public, max-age=604800, stale-while-revalidate=86400',
+          },
+        ],
       },
       {
         source: '/(.*)',

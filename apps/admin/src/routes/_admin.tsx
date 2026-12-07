@@ -2,15 +2,17 @@ import { createFileRoute, redirect, useRouter } from '@tanstack/react-router';
 import { FetchError } from 'ofetch';
 import { QueryState } from '@/components/query-state';
 import { AdminLayout } from '@/components/admin-layout';
-import { api, userSchema } from '@/lib/api';
 import { errorMessage, notifyError } from '@/lib/errors';
+import { queryClient, sessionQuery } from '@/lib/query-client';
 export const Route = createFileRoute('/_admin')({
   beforeLoad: async () => {
     try {
-      userSchema.parse(await api('/auth/me'));
+      await queryClient.ensureQueryData(sessionQuery);
     } catch (error) {
-      if (error instanceof FetchError && error.statusCode === 401)
+      if (error instanceof FetchError && error.statusCode === 401) {
+        queryClient.removeQueries({ queryKey: sessionQuery.queryKey });
         throw redirect({ to: '/auth/login' });
+      }
       notifyError('Не удалось проверить сессию', errorMessage(error));
       throw error;
     }

@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Paperclip } from 'lucide-react';
 import { Button } from '@workspace/ui/components/button';
@@ -17,9 +18,32 @@ export function RequestAttachment({
   file: RequestFile;
 }) {
   const client = useQueryClient();
+  const containerRef = useRef<HTMLDivElement>(null);
   const isImage = file.mimeType.toLowerCase().startsWith('image/');
+  const [isVisible, setIsVisible] = useState(false);
+
+  useEffect(() => {
+    if (!isImage || isVisible) return;
+    const node = containerRef.current;
+    if (node === null || typeof IntersectionObserver === 'undefined') {
+      setIsVisible(true);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting) {
+          setIsVisible(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: '200px 0px' }
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [isImage, isVisible]);
+
   const fileQuery = requestFileQuery(requestId, file.id, noteId);
-  const preview = useQuery({ ...fileQuery, enabled: isImage });
+  const preview = useQuery({ ...fileQuery, enabled: isImage && isVisible });
 
   async function download() {
     try {
@@ -45,7 +69,7 @@ export function RequestAttachment({
   }
 
   return (
-    <div className="space-y-4">
+    <div ref={containerRef} className="space-y-4">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex min-w-0 items-start gap-3">
           <Paperclip

@@ -1,7 +1,7 @@
 'use client';
 
 import { useRef } from 'react';
-import { useInView } from 'motion/react';
+import { useInView } from '@/lib/use-in-view';
 
 export function ContactMapFrame({ src }: { src: string }) {
   const container = useRef<HTMLDivElement>(null);
