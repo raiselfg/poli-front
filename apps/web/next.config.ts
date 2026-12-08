@@ -5,6 +5,7 @@ const nextConfig: NextConfig = {
   output: 'standalone',
   outputFileTracingRoot: path.join(__dirname, '../..'),
   poweredByHeader: false,
+  compress: false,
   cacheComponents: true,
   partialPrefetching: true,
   experimental: { serverActions: { bodySizeLimit: '16mb' } },
