@@ -107,7 +107,7 @@ export function Hero() {
             </a>
           </div>
         </div>
-        <picture className="landing:mx-0 landing:justify-self-end mx-auto w-full max-w-xl">
+        <picture className="landing:mx-0 landing:justify-self-end mx-auto block w-full max-w-xl">
           <source
             type="image/avif"
             srcSet={workshopAvifSrcSet}
