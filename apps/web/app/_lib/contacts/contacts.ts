@@ -7,7 +7,7 @@ export async function getContacts(): Promise<Contacts | null> {
   'use cache';
 
   cacheTag('contacts');
-  cacheLife({ stale: 30, revalidate: 30, expire: 90 });
+  cacheLife({ stale: 300, revalidate: 30, expire: 300 });
 
   try {
     const response = await api<Contacts>('/contacts', {
