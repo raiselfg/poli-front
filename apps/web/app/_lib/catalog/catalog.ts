@@ -6,7 +6,7 @@ export async function getCategories(): Promise<Category[]> {
   'use cache';
 
   cacheTag('catalog');
-  cacheLife({ stale: 300, revalidate: 3600, expire: 86400 });
+  cacheLife({ stale: 30, revalidate: 30, expire: 90 });
 
   const response = await api<Category[]>('/categories', {
     method: 'GET',
