@@ -64,10 +64,7 @@ export async function ContactDetails() {
           <ContactRow key={`${row.label}:${row.value}`} {...row} />
         ))}
       </address>
-      <ContactMap
-        latitude={contacts.latitude}
-        longitude={contacts.longitude}
-      />
+      <ContactMap latitude={contacts.latitude} longitude={contacts.longitude} />
     </div>
   );
 }

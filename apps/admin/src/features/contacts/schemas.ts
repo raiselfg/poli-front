@@ -11,3 +11,5 @@ export const contactsSchema = z.object({
   whatsapp_url: z.string().nullable(),
   updated_at: z.string(),
 });
+
+export type Contacts = z.infer<typeof contactsSchema>;

@@ -9,7 +9,7 @@ import {
 import { Input } from '@workspace/ui/components/input';
 import { useForm } from 'react-hook-form';
 import { notifyInvalidForm } from '@/lib/errors';
-import { loginSchema, type LoginValues } from '../login-schema';
+import { loginSchema, type LoginValues } from '../schemas';
 
 type LoginFormProps = {
   onLogin: (values: LoginValues) => Promise<string | undefined>;

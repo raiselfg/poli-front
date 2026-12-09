@@ -26,4 +26,3 @@ export const categorySchema = z.object({
   updated_at: z.string(),
 });
 export type Category = z.infer<typeof categorySchema>;
-export type CategoryImage = z.infer<typeof imageSchema>;

@@ -56,6 +56,17 @@ export function deleteCategoryImage(id: string, categoryId?: string) {
   });
 }
 
+export function reorderCategories(ids: string[]) {
+  return api('/admin/categories/order', {
+    method: 'PUT',
+    body: { ids },
+  });
+}
+
+export function deleteCategory(id: string) {
+  return api(`/admin/categories/${id}`, { method: 'DELETE' });
+}
+
 export async function saveCategory(
   id: string | undefined,
   values: CategoryFormValues

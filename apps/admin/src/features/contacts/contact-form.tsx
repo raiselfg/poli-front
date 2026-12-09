@@ -9,11 +9,9 @@ import { Field, FieldError, FieldLabel } from '@workspace/ui/components/field';
 import { Input } from '@workspace/ui/components/input';
 import { useForm } from 'react-hook-form';
 import { toast } from 'sonner';
-import { z } from 'zod';
-import { api } from '@/lib/api';
 import { errorMessage, notifyInvalidForm } from '@/lib/errors';
-import { contactsQuery } from './data';
-import { contactsSchema } from './schemas';
+import { contactsQuery, updateContacts } from './data';
+import type { Contacts } from './schemas';
 import {
   contactFormSchema,
   type ContactFormValues,
@@ -23,11 +21,7 @@ import { contactFieldLabels } from './contacts-constants';
 const requiredFields = ['phone', 'address', 'latitude', 'longitude'];
 const saveErrorTitle = 'Не удалось сохранить контакты';
 
-export function ContactForm({
-  data,
-}: {
-  data: z.infer<typeof contactsSchema>;
-}) {
+export function ContactForm({ data }: { data: Contacts }) {
   const client = useQueryClient();
   const { queryKey } = contactsQuery;
   const saving = useIsMutating({ mutationKey: queryKey }) > 0;
@@ -46,10 +40,7 @@ export function ContactForm({
   });
   const mutation = useMutation({
     mutationKey: queryKey,
-    mutationFn: async (body: ContactFormValues) =>
-      contactsSchema.parse(
-        await api('/admin/contacts', { method: 'PATCH', body })
-      ),
+    mutationFn: (body: ContactFormValues) => updateContacts(body),
     onMutate: async (body) => {
       await client.cancelQueries({ queryKey });
       const previous = client.getQueryData(queryKey);

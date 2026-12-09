@@ -38,7 +38,9 @@ export function SiteFooter() {
             ))}
           </nav>
           <p className="text-ink-muted mt-3 text-[length:calc(11px*var(--text-scale))] leading-[1.6]">
-            Информация на сайте носит справочный характер и не является публичной офертой (ст. 437 ГК РФ). Стоимость и сроки изготовления рассчитываются по запросу.
+            Информация на сайте носит справочный характер и не является
+            публичной офертой (ст. 437 ГК РФ). Стоимость и сроки изготовления
+            рассчитываются по запросу.
           </p>
           <div className="border-line mt-6 flex flex-col items-start gap-3 border-t pt-4 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
             <div className="min-w-0">

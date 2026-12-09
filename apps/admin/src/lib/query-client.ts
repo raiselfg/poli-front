@@ -1,13 +1,5 @@
-import { QueryCache, QueryClient, queryOptions } from '@tanstack/react-query';
-import { api, userSchema } from '@/lib/api';
+import { QueryCache, QueryClient } from '@tanstack/react-query';
 import { errorMessage, notifyError } from '@/lib/errors';
-
-export const sessionQuery = queryOptions({
-  queryKey: ['auth', 'me'],
-  staleTime: 60_000,
-  queryFn: async ({ signal }) =>
-    userSchema.parse(await api('/auth/me', { signal })),
-});
 
 export const queryClient = new QueryClient({
   queryCache: new QueryCache({

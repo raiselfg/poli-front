@@ -10,10 +10,9 @@ import {
 } from '@workspace/ui/components/card';
 import { toast } from 'sonner';
 import { LoginForm } from './login-form';
-import { api, userSchema } from '@/lib/api';
 import { errorMessage } from '@/lib/errors';
-import { sessionQuery } from '@/lib/query-client';
-import type { LoginValues } from '../login-schema';
+import { login as loginRequest, sessionQuery } from '../data';
+import type { LoginValues } from '../schemas';
 
 export function LoginPage() {
   const navigate = useNavigate();
@@ -22,9 +21,7 @@ export function LoginPage() {
   async function login(values: LoginValues) {
     let user;
     try {
-      user = userSchema.parse(
-        await api('/auth/login', { method: 'POST', body: values })
-      );
+      user = await loginRequest(values);
     } catch (error) {
       return error instanceof FetchError && error.statusCode === 401
         ? 'Неверный логин или пароль.'

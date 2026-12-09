@@ -19,11 +19,15 @@ import {
 } from '@workspace/ui/components/alert-dialog';
 import { ArrowDown, ArrowUp, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
-import { api } from '@/lib/api';
 import { errorMessage, notifyError } from '@/lib/errors';
 import { QueryState } from '@/components/query-state';
-import { requestsQuery } from '@/features/requests/data';
-import { categoriesQuery, categoryQuery, pendingCategoryId } from './data';
+import {
+  categoriesQuery,
+  categoryQuery,
+  deleteCategory,
+  pendingCategoryId,
+  reorderCategories,
+} from './data';
 import type { Category } from './schemas';
 
 export function Categories() {
@@ -51,10 +55,7 @@ export function Categories() {
   const order = useMutation({
     mutationKey: queryKey,
     mutationFn: (items: Category[]) =>
-      api('/admin/categories/order', {
-        method: 'PUT',
-        body: { ids: items.map((item) => item.id) },
-      }),
+      reorderCategories(items.map((item) => item.id)),
     onMutate: (items) => optimisticList(() => items),
     onError: (error, _, snapshot) => {
       rollback(snapshot);
@@ -64,8 +65,7 @@ export function Categories() {
   });
   const remove = useMutation({
     mutationKey: queryKey,
-    mutationFn: (id: string) =>
-      api(`/admin/categories/${id}`, { method: 'DELETE' }),
+    mutationFn: (id: string) => deleteCategory(id),
     onMutate: (id) =>
       optimisticList((items) => items.filter((item) => item.id !== id)),
     onSuccess: (_, id) => {
@@ -79,18 +79,7 @@ export function Categories() {
       rollback(snapshot);
       notifyError('Не удалось удалить категорию', errorMessage(error));
     },
-    onSettled: () => {
-      const requestKey = requestsQuery.queryKey;
-      return Promise.all([
-        refresh(),
-        client.invalidateQueries({
-          queryKey: requestKey,
-          refetchType: client.isMutating({ mutationKey: requestKey })
-            ? 'none'
-            : 'active',
-        }),
-      ]);
-    },
+    onSettled: refresh,
   });
   function move(index: number, direction: number) {
     if (client.isMutating({ mutationKey: queryKey })) return;

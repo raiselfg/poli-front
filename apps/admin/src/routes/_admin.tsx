@@ -3,7 +3,8 @@ import { FetchError } from 'ofetch';
 import { QueryState } from '@/components/query-state';
 import { AdminLayout } from '@/components/admin-layout';
 import { errorMessage, notifyError } from '@/lib/errors';
-import { queryClient, sessionQuery } from '@/lib/query-client';
+import { queryClient } from '@/lib/query-client';
+import { sessionQuery } from '@/features/auth/data';
 export const Route = createFileRoute('/_admin')({
   beforeLoad: async () => {
     try {
