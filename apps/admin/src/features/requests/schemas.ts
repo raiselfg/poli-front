@@ -28,16 +28,10 @@ const requestFileSchema = z.object({
   sizeBytes: z.number(),
   downloadUrl: z.string(),
 });
-export const requestDetailSchema = z
-  .object({
-    ...requestBase,
-    file: requestFileSchema.nullable(),
-    files: z.array(requestFileSchema).optional(),
-  })
-  .transform(({ file, files, ...request }) => ({
-    ...request,
-    files: files ?? (file ? [file] : []),
-  }));
+export const requestDetailSchema = z.object({
+  ...requestBase,
+  files: z.array(requestFileSchema),
+});
 
 export type RequestFile = z.infer<typeof requestFileSchema>;
 
